@@ -226,19 +226,93 @@ The channel may be full, or the bot may lack **Connect**/**Speak** permissions.
 Playlist imports are capped at the first 100 playable tracks per link. Paste
 the playlist again or play another playlist to add more.
 
-## Keeping it running
+## Running it 24/7 on a free server
 
 The bot must stay running to play music. It only makes outbound connections, so
-you do not need to open any ports. You can run it on your PC, a Raspberry Pi, or
-a small VPS.
+you do not need to open any ports or firewall rules. Any Debian/Ubuntu machine
+works: an Oracle Cloud "Always Free" VM, a Google Cloud e2-micro, a Raspberry
+Pi, or an old PC.
 
-For a always-on setup on a server, a process manager is convenient:
+### 1. Create the server (Oracle Cloud Always Free)
+
+1. Sign up at <https://www.oracle.com/cloud/free/>. A card is required for
+   verification; Always Free resources are not charged.
+2. Go to **Compute > Instances > Create instance**.
+3. Image: **Ubuntu 24.04**. Shape: **VM.Standard.A1.Flex** (Ampere ARM), 1 OCPU
+   and 6 GB memory is plenty. If A1 capacity is unavailable in your region, use
+   **VM.Standard.E2.1.Micro** instead.
+4. Under **Add SSH keys**, download the generated private key (or paste your own
+   public key).
+5. Create the instance and copy its **Public IP address**.
+
+Connect from a terminal on your PC:
 
 ```bash
-npm install -g pm2
-pm2 start src/index.js --name discord-music-bot
-pm2 save
+ssh -i path/to/private.key ubuntu@YOUR_PUBLIC_IP
 ```
+
+### 2. Install the bot
+
+On the server:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/omarabady1/discord-music-bot.git
+cd discord-music-bot
+bash scripts/install-linux.sh
+```
+
+If the repository is private, GitHub asks for a username and a
+[personal access token](https://github.com/settings/tokens) (with read access to
+the repo) instead of your password.
+
+The script installs Node.js 22 if needed, downloads `yt-dlp` and `ffmpeg` for
+the server's CPU, and registers a `discord-music-bot` systemd service that
+starts on boot, restarts after crashes, and updates `yt-dlp` on every start.
+
+Add your settings, then start it:
+
+```bash
+nano .env
+sudo systemctl start discord-music-bot
+```
+
+Stop the bot on your PC first: two copies with the same token fight over the
+same voice connections.
+
+### 3. YouTube bot checks on cloud servers
+
+YouTube often blocks cloud provider IP addresses with **"Sign in to confirm
+you're not a bot"**. Test it on the server:
+
+```bash
+npm run check
+```
+
+If it fails, follow [Age-restricted or blocked videos](#age-restricted-or-blocked-videos)
+to export `cookies.txt` (preferably from a throwaway YouTube account), copy it
+to the server from your PC, and point `.env` at it:
+
+```bash
+scp -i path/to/private.key cookies.txt ubuntu@YOUR_PUBLIC_IP:~/discord-music-bot/
+```
+
+```env
+YTDLP_COOKIES_FILE=/home/ubuntu/discord-music-bot/cookies.txt
+```
+
+Then `sudo systemctl restart discord-music-bot`. Cookies expire eventually;
+re-export them if the error comes back.
+
+### Managing the bot
+
+| Task | Command |
+| --- | --- |
+| Status | `sudo systemctl status discord-music-bot` |
+| Live logs | `journalctl -u discord-music-bot -f` |
+| Restart (also updates `yt-dlp`) | `sudo systemctl restart discord-music-bot` |
+| Stop | `sudo systemctl stop discord-music-bot` |
+| Deploy new code | `git pull && bash scripts/install-linux.sh` |
 
 ## Project structure
 
@@ -255,6 +329,7 @@ src/
 scripts/
   setup.js            Downloads/verifies yt-dlp and ffmpeg
   check.js            End-to-end extraction and decoding test
+  install-linux.sh    Installs the bot as a systemd service on Linux
   create-shortcuts.ps1 Creates the Windows desktop shortcuts
   start-bot.ps1       Starts the bot in the background
   stop-bot.ps1        Stops the background bot

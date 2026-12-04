@@ -7,6 +7,7 @@ import { ytdlpPath } from '../paths.js';
 const execFileAsync = promisify(execFile);
 const STREAM_TTL_MS = 30 * 60_000;
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+const inFlightStreams = new Map();
 
 const BASE_ARGS = ['--no-warnings', '--no-progress', '--ignore-config'];
 if (config.cookiesFile) BASE_ARGS.push('--cookies', config.cookiesFile);
@@ -103,14 +104,19 @@ export function entryToTrack(entry) {
     title: entry.title ?? 'Untitled',
     url,
     durationMs:
-      typeof entry.duration === 'number' ? entry.duration * 1000 : null,
+      typeof entry.durationMs === 'number'
+        ? entry.durationMs
+        : typeof entry.duration === 'number'
+          ? entry.duration * 1000
+          : null,
     thumbnail:
       pickThumbnail(entry) ??
       (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null),
-    uploader: entry.uploader ?? entry.channel ?? null,
+    uploader: entry.artist ?? entry.uploader ?? entry.channel ?? null,
     isLive: entryIsLive(entry),
     stream: null,
     requestedById: null,
+    source: entry.source ?? 'manual',
   };
 }
 
@@ -286,32 +292,69 @@ export async function resolveStream(track) {
     throw new UserFacingError('Live streams are not supported.');
   }
 
-  const stdout = await runYtDlp([
-    '--skip-download',
-    '--no-playlist',
-    '--dump-single-json',
-    '-f',
-    'bestaudio/best',
-    track.url,
-  ]);
-  const info = parseJson(stdout);
-
-  if (!info.url) {
-    throw new UserFacingError('Could not find an audio stream for that video.');
+  const key = track.url;
+  const existing = inFlightStreams.get(key);
+  if (existing) {
+    const resolved = await existing;
+    track.stream = resolved.stream;
+    if (!track.durationMs && resolved.durationMs) {
+      track.durationMs = resolved.durationMs;
+    }
+    if (!track.thumbnail && resolved.thumbnail) {
+      track.thumbnail = resolved.thumbnail;
+    }
+    if (!track.uploader && resolved.uploader) {
+      track.uploader = resolved.uploader;
+    }
+    return track.stream;
   }
 
-  track.stream = {
-    url: info.url,
-    headers: info.http_headers ?? track.stream?.headers ?? null,
-    expiresAt: Date.now() + STREAM_TTL_MS,
-  };
+  const promise = (async () => {
+    const stdout = await runYtDlp([
+      '--skip-download',
+      '--no-playlist',
+      '--dump-single-json',
+      '-f',
+      'bestaudio/best',
+      track.url,
+    ]);
+    const info = parseJson(stdout);
 
-  if (!track.durationMs && typeof info.duration === 'number') {
-    track.durationMs = info.duration * 1000;
+    if (!info.url) {
+      throw new UserFacingError(
+        'Could not find an audio stream for that video.',
+      );
+    }
+
+    const stream = {
+      url: info.url,
+      headers: info.http_headers ?? track.stream?.headers ?? null,
+      expiresAt: Date.now() + STREAM_TTL_MS,
+    };
+
+    return {
+      stream,
+      durationMs:
+        typeof info.duration === 'number' ? info.duration * 1000 : null,
+      thumbnail: pickThumbnail(info),
+      uploader: info.uploader ?? info.channel ?? null,
+    };
+  })().finally(() => {
+    inFlightStreams.delete(key);
+  });
+
+  inFlightStreams.set(key, promise);
+
+  const resolved = await promise;
+  track.stream = resolved.stream;
+  if (!track.durationMs && resolved.durationMs) {
+    track.durationMs = resolved.durationMs;
   }
-
-  if (!track.thumbnail) {
-    track.thumbnail = pickThumbnail(info);
+  if (!track.thumbnail && resolved.thumbnail) {
+    track.thumbnail = resolved.thumbnail;
+  }
+  if (!track.uploader && resolved.uploader) {
+    track.uploader = resolved.uploader;
   }
 
   return track.stream;

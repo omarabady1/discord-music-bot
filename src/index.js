@@ -11,6 +11,7 @@ import { log, logError } from './logger.js';
 import { PlayerManager } from './music/manager.js';
 import { preflight } from './preflight.js';
 import { handleMusicButton } from './ui/controls.js';
+import { startWebServer } from './web/server.js';
 
 const INVITE_PERMISSIONS = '3165184';
 
@@ -37,6 +38,7 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
 });
 const players = new PlayerManager(client);
+const webServer = startWebServer({ players });
 
 async function registerGuildCommands(guild) {
   await guild.commands.set(commandPayload);
@@ -75,6 +77,7 @@ async function reportCommandError(interaction, error) {
 
 client.once(Events.ClientReady, async (readyClient) => {
   log(`Logged in as ${readyClient.user.tag}.`);
+  players.notifyGuildsChanged();
 
   for (const guild of readyClient.guilds.cache.values()) {
     await registerGuildCommands(guild).catch((error) => {
@@ -91,9 +94,20 @@ client.once(Events.ClientReady, async (readyClient) => {
 });
 
 client.on(Events.GuildCreate, (guild) => {
+  players.notifyGuildsChanged();
   registerGuildCommands(guild).catch((error) => {
     logError(`Could not register commands in ${guild.name}:`, error);
   });
+});
+
+client.on(Events.GuildDelete, () => {
+  players.notifyGuildsChanged();
+});
+
+client.on(Events.VoiceStateUpdate, (oldState, newState) => {
+  if (oldState.channelId !== newState.channelId) {
+    players.notifyGuildsChanged();
+  }
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
@@ -138,6 +152,7 @@ process.on('unhandledRejection', (reason) => {
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     log(`Received ${signal}. Shutting down.`);
+    webServer?.close();
     players.destroyAll();
     client.destroy();
     process.exit(0);

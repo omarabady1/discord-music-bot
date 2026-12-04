@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discord Music Remote</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=2" />
+  </head>
+  <body>
+    <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
+
+    <div id="auth-gate" class="auth-gate hidden" role="dialog" aria-modal="true">
+      <form id="auth-form" class="auth-card">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <h1>Discord Music Remote</h1>
+        </div>
+        <p class="muted">Enter the remote password from your server configuration.</p>
+        <input
+          id="auth-password"
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        />
+        <p id="auth-error" class="form-error hidden"></p>
+        <button type="submit" class="btn-primary">Unlock remote</button>
+      </form>
+    </div>
+
+    <div id="app" class="app-shell">
+      <aside class="sidebar" aria-label="Navigation">
+        <div class="sidebar-top">
+          <div class="brand-row">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">Music Remote</span>
+          </div>
+          <span id="ws-indicator" class="ws-pill" title="Live connection status">Connecting</span>
+        </div>
+
+        <section class="voice-panel" aria-label="Discord voice output">
+          <div class="voice-header">
+            <label for="guild-select" class="panel-label">Discord output</label>
+            <button id="disconnect-btn" class="text-btn hidden" type="button" title="Leave voice channel">
+              Leave
+            </button>
+          </div>
+          <select id="guild-select" class="select-input" aria-label="Discord server"></select>
+          <div id="voice-channels" class="voice-list"></div>
+        </section>
+
+        <nav class="nav-list" aria-label="Views">
+          <button class="nav-item active" data-view="home" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-view="library" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h10v2H4v-2Zm13 0 5 3-5 3v-6Z"/></svg>
+            <span>Library</span>
+          </button>
+          <button class="nav-item" data-view="liked" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 10.6 19.2C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2.2 7.4 2.2c1.8 0 3.5.8 4.6 2.2 1.1-1.4 2.8-2.2 4.6-2.2 3 0 5.4 2.3 5.4 5.4 0 3.8-3.4 6.9-8.6 11.6L12 20.5Z"/></svg>
+            <span>Liked songs</span>
+          </button>
+          <button class="nav-item" data-view="history" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.4 11h2.2A6 6 0 1 0 12 6c-1.8 0-3.4.8-4.5 2H10v2H4V4h2v2.4A8 8 0 0 1 12 4Zm-1 4h2v4.6l3.2 1.9-1 1.7L11 13.7V8Z"/></svg>
+            <span>History</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-playlists">
+          <div class="panel-label">Playlists</div>
+          <div id="sidebar-playlists-list" class="playlist-links"></div>
+        </div>
+
+        <div id="ytm-auth-banner" class="ytm-banner hidden"></div>
+      </aside>
+
+      <main class="main-stage">
+        <header class="topbar">
+          <form id="search-form" class="search-box" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm6.3 9.4 4.2 4.2-1.4 1.4-4.2-4.2 1.4-1.4Z"/>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search YouTube Music songs, albums, playlists..."
+              autocomplete="off"
+              aria-label="Search YouTube Music"
+            />
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </form>
+
+          <div class="topbar-actions">
+            <button id="mobile-voice-btn" class="icon-pill mobile-only" type="button">
+              Voice
+            </button>
+            <button id="mobile-queue-btn" class="icon-pill mobile-only" type="button">
+              Up next <span id="mobile-queue-count" class="mono">0</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="main-content" class="stage-scroll"></div>
+      </main>
+
+      <aside id="queue-dock" class="queue-dock" aria-label="Up next and radio">
+        <div class="dock-header">
+          <div class="dock-title-group">
+            <h2>Up next</h2>
+            <span id="queue-count" class="count-badge mono">0</span>
+          </div>
+          <div class="dock-actions">
+            <button id="clear-queue-btn" class="text-btn" type="button" title="Clear upcoming queue">
+              Clear
+            </button>
+            <button id="close-queue-btn" class="text-btn mobile-only" type="button">
+              Done
+            </button>
+          </div>
+        </div>
+
+        <div class="radio-bar">
+          <label class="toggle-row" for="autoplay-toggle">
+            <div>
+              <div class="toggle-title">Autoplay radio</div>
+              <div class="toggle-sub">Keep refilling from YouTube Music</div>
+            </div>
+            <input id="autoplay-toggle" type="checkbox" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row" for="history-toggle">
+            <div>
+              <div class="toggle-title">Save to YTM history</div>
+              <div class="toggle-sub">Record plays to your account</div>
+            </div>
+            <input id="history-toggle" type="checkbox" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <div id="radio-chips" class="chip-strip hidden" role="tablist" aria-label="Radio mood tuner"></div>
+        </div>
+
+        <div id="queue-list" class="queue-list"></div>
+      </aside>
+    </div>
+
+    <footer class="transport-bar" aria-label="Playback controls">
+      <div class="transport-track">
+        <div id="now-art" class="now-art empty">
+          <img id="now-art-img" alt="" class="hidden" />
+        </div>
+        <div class="now-meta">
+          <div id="now-title" class="now-title">Nothing playing</div>
+          <div id="now-artist" class="now-artist">Pick a song to start radio in Discord</div>
+        </div>
+        <button id="like-btn" class="icon-btn" type="button" title="Like on YouTube Music" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 10.6 19.2C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2.2 7.4 2.2c1.8 0 3.5.8 4.6 2.2 1.1-1.4 2.8-2.2 4.6-2.2 3 0 5.4 2.3 5.4 5.4 0 3.8-3.4 6.9-8.6 11.6L12 20.5Z"/></svg>
+        </button>
+      </div>
+
+      <div class="transport-center">
+        <div class="transport-buttons">
+          <button id="prev-btn" class="icon-btn" type="button" title="Previous (Shift+P)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6V6Zm3.5 6 8.5 6V6l-8.5 6Z"/></svg>
+          </button>
+          <button id="play-pause-btn" class="play-circle" type="button" title="Play / Pause (Space)" disabled>
+            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8L19 12 8 5.1Z"/></svg>
+            <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z"/></svg>
+            <span id="loading-spinner" class="spinner hidden" aria-hidden="true"></span>
+          </button>
+          <button id="next-btn" class="icon-btn" type="button" title="Next (Shift+N)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2V6ZM6 18l8.5-6L6 6v12Z"/></svg>
+          </button>
+        </div>
+
+        <div class="seek-row">
+          <span id="time-current" class="timecode mono">0:00</span>
+          <input
+            id="seek-slider"
+            class="range-slider"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="Seek track position"
+            disabled
+          />
+          <span id="time-total" class="timecode mono">0:00</span>
+        </div>
+      </div>
+
+      <div class="transport-right">
+        <button id="mute-btn" class="icon-btn" type="button" title="Mute / Unmute">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4Zm11.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16Zm-2-7.8v2.06a6 6 0 0 1 0 11.48v2.06a8 8 0 0 0 0-15.6Z"/></svg>
+        </button>
+        <input
+          id="volume-slider"
+          class="range-slider volume-slider"
+          type="range"
+          min="0"
+          max="100"
+          value="15"
+          aria-label="Volume"
+        />
+        <span id="volume-value" class="volume-label mono">15%</span>
+      </div>
+    </footer>
+
+    <div id="mobile-nav" class="mobile-nav mobile-only" aria-label="Mobile navigation">
+      <button class="mobile-tab active" data-view="home" type="button">Home</button>
+      <button class="mobile-tab" data-view="library" type="button">Library</button>
+      <button class="mobile-tab" data-view="liked" type="button">Liked</button>
+      <button class="mobile-tab" data-view="history" type="button">History</button>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/app.js?v=2"></script>
+  </body>
+</html>

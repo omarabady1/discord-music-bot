@@ -11,8 +11,8 @@ import { config } from '../config.js';
 import { UserFacingError, describeError } from '../errors.js';
 import { log, logError } from '../logger.js';
 import { createPcmStream } from './audio.js';
-import { resolveStream } from './youtube.js';
-import { YouTubeMusicSync } from './ytmSync.js';
+import { entryToTrack, resolveStream } from './youtube.js';
+import { getRadioUpNext, startPlaybackHistory } from './youtubeMusic.js';
 import { buildIdlePayload, buildPlayerPayload } from '../ui/nowPlaying.js';
 import { formatDuration, truncate } from '../utils/time.js';
 
@@ -20,13 +20,33 @@ const MAX_HISTORY = 50;
 const PREVIOUS_RESTART_THRESHOLD_MS = 3000;
 const MAX_CONSECUTIVE_FAILURES = 3;
 const DEFAULT_VOLUME = 0.15;
+const RADIO_REFILL_THRESHOLD = 5;
+const MAX_SEEN_RADIO_IDS = 300;
+const HISTORY_START_DELAY_MS = 5_000;
+const HISTORY_FLUSH_INTERVAL_MS = 25_000;
+
+function serializeTrack(track) {
+  if (!track) return null;
+  return {
+    id: track.id ?? null,
+    title: track.title,
+    artist: track.uploader ?? null,
+    url: track.url,
+    durationMs: track.durationMs ?? null,
+    thumbnail: track.thumbnail ?? null,
+    isLive: Boolean(track.isLive),
+    source: track.source ?? 'manual',
+    prefetched: Boolean(track.stream && track.stream.expiresAt > Date.now()),
+  };
+}
 
 export class GuildPlayer {
-  constructor({ guildId, adapterCreator, client, onDestroy }) {
+  constructor({ guildId, adapterCreator, client, onDestroy, onStateChange }) {
     this.guildId = guildId;
     this.adapterCreator = adapterCreator;
     this.client = client;
     this.onDestroy = onDestroy;
+    this.onStateChange = onStateChange;
 
     this.queue = [];
     this.history = [];
@@ -40,9 +60,28 @@ export class GuildPlayer {
     this.idleTimer = null;
     this.destroyed = false;
     this.generation = 0;
+    this.radioGeneration = 0;
     this.suppressIdle = false;
     this.failures = 0;
-    this.ytmSync = null;
+    this.loadingTrack = false;
+
+    this.autoplay = true;
+    this.saveHistory = true;
+    this.historyTimer = null;
+    this.historyInterval = null;
+    this.activeHistorySession = null;
+    this.trackStartedAtMs = null;
+    this.pausedAccumulatedMs = 0;
+    this.pausedAtMs = null;
+    this.radio = {
+      seedVideoId: null,
+      playlistId: null,
+      continuation: null,
+      chips: [],
+      activeChipLabel: 'All',
+      seenIds: new Set(),
+      loading: false,
+    };
 
     this.offsetMs = 0;
     this.volume = DEFAULT_VOLUME;
@@ -93,8 +132,48 @@ export class GuildPlayer {
       : position;
   }
 
-  async connect(voiceChannel, textChannel) {
-    this.setTextChannel(textChannel);
+  getSnapshot() {
+    const status = this.destroyed
+      ? 'disconnected'
+      : this.loadingTrack
+        ? 'loading'
+        : this.current
+          ? this.isPaused
+            ? 'paused'
+            : 'playing'
+          : 'idle';
+
+    return {
+      guildId: this.guildId,
+      voiceChannelId: this.voiceChannelId,
+      textChannelId: this.textChannel?.id ?? null,
+      status,
+      isPaused: this.isPaused,
+      volumePercent: this.volumePercent,
+      positionMs: this.positionMs,
+      timestamp: Date.now(),
+      current: serializeTrack(this.current),
+      queue: this.queue.map(serializeTrack),
+      historyCount: this.history.length,
+      autoplay: this.autoplay,
+      saveHistory: this.saveHistory,
+      radio: {
+        loading: this.radio.loading,
+        activeChipLabel: this.radio.activeChipLabel,
+        chips: this.radio.chips.map((chip) => ({
+          label: chip.label,
+          selected: chip.label === this.radio.activeChipLabel,
+        })),
+      },
+    };
+  }
+
+  #emitState() {
+    this.onStateChange?.(this.guildId, this.getSnapshot());
+  }
+
+  async connect(voiceChannel, textChannel = null) {
+    if (textChannel) this.setTextChannel(textChannel);
     this.voiceChannelId = voiceChannel.id;
 
     const existing = this.connection;
@@ -108,6 +187,7 @@ export class GuildPlayer {
       }
 
       await this.#waitUntilReady(existing);
+      this.#emitState();
       return;
     }
 
@@ -129,6 +209,7 @@ export class GuildPlayer {
     this.connection = connection;
     this.#attachConnection(connection);
     await this.#waitUntilReady(connection);
+    this.#emitState();
   }
 
   async #waitUntilReady(connection) {
@@ -179,17 +260,28 @@ export class GuildPlayer {
     this.textChannel = channel;
   }
 
-  enqueue(tracks, { requestedBy, next = false } = {}) {
+  enqueue(tracks, { requestedBy, next = false, source = 'manual' } = {}) {
     if (!Array.isArray(tracks) || tracks.length === 0) {
       throw new UserFacingError('There is nothing to queue.');
     }
 
     for (const track of tracks) {
       track.requestedById = requestedBy?.id ?? null;
+      track.source = track.source ?? source;
+      if (track.id) this.#markSeen(track.id);
     }
 
     if (next) {
       this.queue.unshift(...tracks);
+    } else if (source === 'manual') {
+      const firstRadioIndex = this.queue.findIndex(
+        (item) => item.source === 'radio',
+      );
+      if (firstRadioIndex === -1) {
+        this.queue.push(...tracks);
+      } else {
+        this.queue.splice(firstRadioIndex, 0, ...tracks);
+      }
     } else {
       this.queue.push(...tracks);
     }
@@ -199,7 +291,9 @@ export class GuildPlayer {
     if (!this.current) {
       this.#advance();
     } else {
+      this.#prefetchNext();
       void this.refreshNowPlaying();
+      this.#emitState();
     }
   }
 
@@ -207,33 +301,166 @@ export class GuildPlayer {
     if (this.destroyed) return;
 
     track.requestedById = requestedBy?.id ?? null;
+    track.source = track.source ?? 'manual';
+    if (track.id) this.#markSeen(track.id);
     this.#remember(this.current);
     void this.#startTrack(track, 0);
   }
 
-  // Mirrors the account's YouTube Music playback: `latest` plays now, and each
-  // song that later reaches the top of its history replaces whatever is playing.
-  followYouTubeMusic(latest, { requestedBy } = {}) {
-    this.stopFollowing();
+  playWithRadio(
+    rawTrack,
+    { requestedBy, playlistId = null, startRadio = true } = {},
+  ) {
+    if (this.destroyed) return;
+
+    const track = entryToTrack({ ...rawTrack, source: 'manual' });
+    track.requestedById = requestedBy?.id ?? null;
+
     this.queue = [];
-    this.ytmSync = new YouTubeMusicSync({
-      player: this,
-      requestedBy,
-      onFail: (error) =>
-        this.stopFollowing(
-          `⚠️ Stopped following YouTube Music: ${describeError(error)}`,
-        ),
-    });
-    this.ytmSync.start(latest);
+    this.autoplay = Boolean(startRadio);
+    this.#resetRadioState(track.id, playlistId);
+    if (track.id) this.#markSeen(track.id);
+    this.#remember(this.current);
+
+    void this.#startTrack(track, 0);
+
+    if (startRadio && track.id) {
+      void this.#seedRadio({
+        videoId: track.id,
+        playlistId: playlistId ?? `RDAMVM${track.id}`,
+      });
+    }
   }
 
-  stopFollowing(notice) {
-    if (!this.ytmSync) return false;
+  playPlaylist(
+    rawTracks,
+    { startIndex = 0, requestedBy, enableAutoplay = true } = {},
+  ) {
+    if (this.destroyed) return;
+    if (!Array.isArray(rawTracks) || rawTracks.length === 0) {
+      throw new UserFacingError('That playlist has no playable tracks.');
+    }
 
-    this.ytmSync.stop();
-    this.ytmSync = null;
-    if (notice) void this.#notify(notice);
-    return true;
+    const index = Math.min(Math.max(0, startIndex), rawTracks.length - 1);
+    const tracks = rawTracks.map((item) => {
+      const track = entryToTrack({ ...item, source: 'manual' });
+      track.requestedById = requestedBy?.id ?? null;
+      return track;
+    });
+
+    const first = tracks[index];
+    const rest = tracks.slice(index + 1);
+
+    this.queue = rest;
+    this.autoplay = Boolean(enableAutoplay);
+    this.#resetRadioState(first.id, null);
+    for (const track of tracks) {
+      if (track.id) this.#markSeen(track.id);
+    }
+
+    this.#remember(this.current);
+    void this.#startTrack(first, 0);
+  }
+
+  playQueued(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.queue.length) {
+      throw new UserFacingError('Invalid queue position.');
+    }
+
+    const target = this.queue[index];
+    this.queue.splice(0, index + 1);
+    this.#remember(this.current);
+    void this.#startTrack(target, 0);
+    return target;
+  }
+
+  moveUpcoming(fromIndex, toIndex) {
+    if (
+      !Number.isInteger(fromIndex) ||
+      !Number.isInteger(toIndex) ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= this.queue.length ||
+      toIndex >= this.queue.length
+    ) {
+      throw new UserFacingError('Invalid queue move.');
+    }
+
+    if (fromIndex === toIndex) return;
+
+    const [moved] = this.queue.splice(fromIndex, 1);
+    this.queue.splice(toIndex, 0, moved);
+    this.#prefetchNext();
+    void this.refreshNowPlaying();
+    this.#emitState();
+  }
+
+  clearQueue({ radioOnly = false } = {}) {
+    if (radioOnly) {
+      this.queue = this.queue.filter((item) => item.source !== 'radio');
+    } else {
+      this.queue = [];
+    }
+
+    this.#prefetchNext();
+    void this.refreshNowPlaying();
+    this.#emitState();
+  }
+
+  setAutoplay(enabled) {
+    this.autoplay = Boolean(enabled);
+    if (!this.autoplay) {
+      this.radioGeneration += 1;
+      this.radio.loading = false;
+    } else if (this.current) {
+      void this.#maybeRefillRadio();
+    }
+    this.#emitState();
+    return this.autoplay;
+  }
+
+  setSaveHistory(enabled) {
+    this.saveHistory = Boolean(enabled);
+    if (!this.saveHistory) {
+      this.#clearHistoryTimer();
+    } else if (
+      this.current?.id &&
+      !this.isPaused &&
+      this.activeHistorySession?.videoId !== this.current.id
+    ) {
+      this.#scheduleHistoryReport(this.current, this.generation);
+    }
+    this.#emitState();
+    return this.saveHistory;
+  }
+
+  async applyRadioChip(label) {
+    if (!this.current?.id) {
+      throw new UserFacingError('Start playing a song before tuning radio.');
+    }
+
+    const chip = this.radio.chips.find((item) => item.label === label);
+    if (!chip) {
+      throw new UserFacingError(`Radio filter "${label}" is not available.`);
+    }
+
+    this.autoplay = true;
+    this.radio.activeChipLabel = chip.label;
+    this.queue = this.queue.filter((item) => item.source !== 'radio');
+    this.radio.continuation = null;
+    this.radio.seenIds = new Set([this.current.id]);
+    for (const item of this.queue) {
+      if (item.id) this.radio.seenIds.add(item.id);
+    }
+
+    this.#emitState();
+
+    await this.#seedRadio({
+      videoId: this.current.id,
+      playlistId: chip.playlistId ?? `RDAMVM${this.current.id}`,
+      params: chip.params,
+      preserveChips: true,
+    });
   }
 
   removeUpcoming(position) {
@@ -252,7 +479,9 @@ export class GuildPlayer {
     }
 
     const [removed] = this.queue.splice(position - 1, 1);
+    this.#prefetchNext();
     void this.refreshNowPlaying();
+    this.#emitState();
     return removed;
   }
 
@@ -265,7 +494,11 @@ export class GuildPlayer {
     }
 
     const paused = this.audioPlayer.pause();
-    if (paused) void this.refreshNowPlaying();
+    if (paused) {
+      this.pausedAtMs ??= Date.now();
+      void this.refreshNowPlaying();
+      this.#emitState();
+    }
     return paused;
   }
 
@@ -275,7 +508,21 @@ export class GuildPlayer {
     }
 
     const resumed = this.audioPlayer.unpause();
-    if (resumed) void this.refreshNowPlaying();
+    if (resumed) {
+      if (this.pausedAtMs != null) {
+        this.pausedAccumulatedMs += Date.now() - this.pausedAtMs;
+        this.pausedAtMs = null;
+      }
+      if (
+        this.saveHistory &&
+        this.current?.id &&
+        this.activeHistorySession?.videoId !== this.current.id
+      ) {
+        this.#scheduleHistoryReport(this.current, this.generation);
+      }
+      void this.refreshNowPlaying();
+      this.#emitState();
+    }
     return resumed;
   }
 
@@ -293,6 +540,7 @@ export class GuildPlayer {
     this.volume = applied / 100;
     this.audioPlayer.state.resource?.volume?.setVolume(this.volume);
     if (this.current) void this.refreshNowPlaying();
+    this.#emitState();
     return applied;
   }
 
@@ -316,6 +564,8 @@ export class GuildPlayer {
 
   skip() {
     if (!this.current) throw new UserFacingError('Nothing is playing.');
+
+    this.#flushHistorySession({ endedNaturally: false });
 
     if (this.audioPlayer.state.status === AudioPlayerStatus.Idle) {
       this.current = null;
@@ -387,9 +637,10 @@ export class GuildPlayer {
 
     this.destroyed = true;
     this.generation += 1;
+    this.radioGeneration += 1;
     this.onDestroy?.();
-    this.stopFollowing();
 
+    this.#flushHistorySession();
     this.#killAudio();
     this.#clearIdleTimer();
     clearInterval(this.progressTimer);
@@ -398,6 +649,7 @@ export class GuildPlayer {
     this.queue = [];
     this.history = [];
     this.current = null;
+    this.loadingTrack = false;
 
     this.audioPlayer.stop(true);
 
@@ -406,12 +658,245 @@ export class GuildPlayer {
       this.connection = null;
     }
 
+    this.#emitState();
+
     if (this.nowPlayingMessage) {
       const message = this.nowPlayingMessage;
       this.nowPlayingMessage = null;
       await this.renderChain.catch(() => {});
       await message.edit(buildIdlePayload(reason)).catch(() => {});
     }
+  }
+
+  #resetRadioState(seedVideoId, playlistId) {
+    this.radioGeneration += 1;
+    this.radio = {
+      seedVideoId: seedVideoId ?? null,
+      playlistId: playlistId ?? null,
+      continuation: null,
+      chips: [],
+      activeChipLabel: 'All',
+      seenIds: new Set(),
+      loading: false,
+    };
+  }
+
+  #markSeen(videoId) {
+    if (!videoId) return;
+    this.radio.seenIds.add(videoId);
+    while (this.radio.seenIds.size > MAX_SEEN_RADIO_IDS) {
+      this.radio.seenIds.delete(this.radio.seenIds.values().next().value);
+    }
+  }
+
+  async #seedRadio({
+    videoId,
+    playlistId = null,
+    params = null,
+    preserveChips = false,
+  }) {
+    const radioGen = ++this.radioGeneration;
+    this.radio.loading = true;
+    this.#emitState();
+
+    try {
+      const result = await getRadioUpNext({ videoId, playlistId, params });
+      if (this.destroyed || radioGen !== this.radioGeneration) return;
+
+      this.radio.seedVideoId = videoId;
+      this.radio.playlistId = result.playlistId ?? playlistId;
+      this.radio.continuation = result.continuation;
+
+      if (!preserveChips && Array.isArray(result.chips) && result.chips.length > 0) {
+        this.radio.chips = result.chips;
+        const selected = result.chips.find((c) => c.selected);
+        this.radio.activeChipLabel = selected?.label ?? result.chips[0].label;
+      }
+
+      const added = [];
+      for (const item of result.tracks) {
+        if (!item.id || this.radio.seenIds.has(item.id)) continue;
+        this.#markSeen(item.id);
+        added.push(entryToTrack({ ...item, source: 'radio' }));
+      }
+
+      if (added.length > 0) {
+        this.queue.push(...added);
+        this.#prefetchNext();
+        void this.refreshNowPlaying();
+      }
+    } catch (error) {
+      logError(`[${this.guildId}] YouTube Music radio load failed:`, error.message ?? error);
+    } finally {
+      if (radioGen === this.radioGeneration) {
+        this.radio.loading = false;
+        this.#emitState();
+      }
+    }
+  }
+
+  async #maybeRefillRadio() {
+    if (
+      this.destroyed ||
+      !this.autoplay ||
+      !this.current ||
+      this.radio.loading ||
+      this.queue.length >= RADIO_REFILL_THRESHOLD
+    ) {
+      return;
+    }
+
+    if (this.radio.continuation) {
+      const radioGen = this.radioGeneration;
+      const continuation = this.radio.continuation;
+      this.radio.loading = true;
+      this.#emitState();
+
+      try {
+        const result = await getRadioUpNext({ continuation });
+        if (this.destroyed || radioGen !== this.radioGeneration) return;
+
+        this.radio.continuation = result.continuation;
+        const added = [];
+        for (const item of result.tracks) {
+          if (!item.id || this.radio.seenIds.has(item.id)) continue;
+          this.#markSeen(item.id);
+          added.push(entryToTrack({ ...item, source: 'radio' }));
+        }
+
+        if (added.length > 0) {
+          this.queue.push(...added);
+          this.#prefetchNext();
+          void this.refreshNowPlaying();
+        }
+      } catch (error) {
+        logError(
+          `[${this.guildId}] YouTube Music radio continuation failed:`,
+          error.message ?? error,
+        );
+        this.radio.continuation = null;
+      } finally {
+        if (radioGen === this.radioGeneration) {
+          this.radio.loading = false;
+          this.#emitState();
+        }
+      }
+      return;
+    }
+
+    if (this.current.id) {
+      await this.#seedRadio({
+        videoId: this.current.id,
+        playlistId: `RDAMVM${this.current.id}`,
+      });
+    }
+  }
+
+  #prefetchNext() {
+    const next = this.queue[0];
+    if (!next || next.isLive) return;
+    if (next.stream && next.stream.expiresAt > Date.now()) return;
+
+    resolveStream(next)
+      .then(() => {
+        if (!this.destroyed && this.queue[0] === next) {
+          this.#emitState();
+        }
+      })
+      .catch(() => {});
+  }
+
+  #estimatedPlayedMs({ endedNaturally = false } = {}) {
+    const livePos = this.positionMs;
+    if (livePos > 0) return livePos;
+    if (endedNaturally && this.current?.durationMs) {
+      return this.current.durationMs;
+    }
+    if (this.trackStartedAtMs == null) return this.offsetMs;
+    const now = this.pausedAtMs ?? Date.now();
+    const elapsed = Math.max(0, now - this.trackStartedAtMs - this.pausedAccumulatedMs);
+    const total = this.offsetMs + elapsed;
+    return this.current?.durationMs
+      ? Math.min(total, this.current.durationMs)
+      : total;
+  }
+
+  #clearHistoryTimer() {
+    if (this.historyTimer) {
+      clearTimeout(this.historyTimer);
+      this.historyTimer = null;
+    }
+    if (this.historyInterval) {
+      clearInterval(this.historyInterval);
+      this.historyInterval = null;
+    }
+  }
+
+  #flushHistorySession({ endedNaturally = false } = {}) {
+    this.#clearHistoryTimer();
+    const session = this.activeHistorySession;
+    if (!session) return;
+    this.activeHistorySession = null;
+    const endSec = this.#estimatedPlayedMs({ endedNaturally }) / 1000;
+    void session.finish(endSec);
+  }
+
+  #scheduleHistoryReport(track, generation) {
+    this.#clearHistoryTimer();
+    if (!this.saveHistory || !track?.id || track.isLive) return;
+
+    this.historyTimer = setTimeout(async () => {
+      this.historyTimer = null;
+      if (
+        this.destroyed ||
+        !this.saveHistory ||
+        generation !== this.generation ||
+        this.current?.id !== track.id ||
+        this.isPaused
+      ) {
+        return;
+      }
+
+      try {
+        const currentSec = this.#estimatedPlayedMs() / 1000;
+        const session = await startPlaybackHistory(track.id, {
+          positionSec: currentSec,
+          durationSec: track.durationMs ? track.durationMs / 1000 : null,
+        });
+        if (
+          session &&
+          !this.destroyed &&
+          generation === this.generation &&
+          this.current?.id === track.id
+        ) {
+          this.activeHistorySession = session;
+          this.historyInterval = setInterval(() => {
+            if (
+              this.destroyed ||
+              !this.saveHistory ||
+              generation !== this.generation ||
+              this.current?.id !== track.id
+            ) {
+              this.#clearHistoryTimer();
+              return;
+            }
+            if (this.isPaused) return;
+            void session.report(this.#estimatedPlayedMs() / 1000);
+          }, HISTORY_FLUSH_INTERVAL_MS);
+          this.historyInterval.unref?.();
+
+          log(
+            `[${this.guildId}] tracking "${track.title}" in YouTube Music history`,
+          );
+        }
+      } catch (error) {
+        logError(
+          `[${this.guildId}] failed to report YouTube Music history:`,
+          error.message ?? error,
+        );
+      }
+    }, HISTORY_START_DELAY_MS);
+    this.historyTimer.unref?.();
   }
 
   #onIdle() {
@@ -422,15 +907,38 @@ export class GuildPlayer {
       return;
     }
 
-    this.#advance();
+    this.#advance({ endedNaturally: true });
   }
 
-  #advance() {
+  #advance({ endedNaturally = false } = {}) {
+    this.#flushHistorySession({ endedNaturally });
     this.generation += 1;
     this.#killAudio();
 
-    this.#remember(this.current);
+    const previousTrack = this.current;
+    this.#remember(previousTrack);
     this.current = null;
+
+    const next = this.queue.shift();
+    if (!next) {
+      if (this.autoplay && previousTrack?.id) {
+        void this.#advanceFromRadio(previousTrack.id);
+        return;
+      }
+      void this.#finish();
+      return;
+    }
+
+    void this.#startTrack(next, 0);
+  }
+
+  async #advanceFromRadio(seedVideoId) {
+    const generation = this.generation;
+    await this.#seedRadio({
+      videoId: seedVideoId,
+      playlistId: `RDAMVM${seedVideoId}`,
+    });
+    if (this.destroyed || generation !== this.generation) return;
 
     const next = this.queue.shift();
     if (!next) {
@@ -448,13 +956,23 @@ export class GuildPlayer {
   }
 
   async #startTrack(track, offsetMs) {
+    const isSameTrackSeek =
+      this.current?.id && track?.id && this.current.id === track.id;
+    if (!isSameTrackSeek) {
+      this.#flushHistorySession();
+    } else {
+      this.#clearHistoryTimer();
+    }
+
     const generation = ++this.generation;
 
     this.current = track;
     this.offsetMs = offsetMs;
+    this.loadingTrack = true;
     this.#clearIdleTimer();
     this.#killAudio();
     this.#silence();
+    this.#emitState();
 
     try {
       const stream = await resolveStream(track);
@@ -478,7 +996,17 @@ export class GuildPlayer {
 
       this.audioPlayer.play(resource);
       this.failures = 0;
+      this.loadingTrack = false;
+      this.trackStartedAtMs = Date.now();
+      this.pausedAccumulatedMs = 0;
+      this.pausedAtMs = null;
 
+      if (this.activeHistorySession?.videoId !== track.id) {
+        this.#scheduleHistoryReport(track, generation);
+      }
+      this.#prefetchNext();
+      void this.#maybeRefillRadio();
+      this.#emitState();
       await this.refreshNowPlaying();
       log(
         `[${this.guildId}] playing "${track.title}" at ${formatDuration(offsetMs)}`,
@@ -489,8 +1017,10 @@ export class GuildPlayer {
       logError(`[${this.guildId}] failed to play "${track.title}":`, error);
 
       this.failures += 1;
+      this.loadingTrack = false;
       this.#killAudio();
       this.current = null;
+      this.#emitState();
 
       const notice = `⚠️ Skipping **${truncate(track.title, 80)}** — ${describeError(error)}`;
 
@@ -516,9 +1046,11 @@ export class GuildPlayer {
     if (this.destroyed) return;
 
     this.current = null;
+    this.loadingTrack = false;
     this.failures = 0;
+    this.#emitState();
     await this.#renderIdle(
-      message ?? 'Queue finished. Add more songs with `/play`.',
+      message ?? 'Queue finished. Add more songs with `/play` or the web remote.',
     );
     this.#scheduleIdleDisconnect();
   }

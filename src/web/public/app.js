@@ -555,6 +555,16 @@ async function renderHomeView({ force = false } = {}) {
     showSkeleton();
     try {
       const data = await api('/api/ytm/home');
+      if (data.authenticated === false && state.ytmAuth.authenticated) {
+        state.ytmAuth = {
+          authenticated: false,
+          expired: true,
+          reason:
+            'Your YouTube Music session expired. Export a fresh cookies.txt from an Incognito window (then close it without signing out) and refresh.',
+        };
+        renderYtmBanner();
+        renderTransport();
+      }
       state.home = {
         shelves: data.shelves ?? [],
         continuation: data.continuation ?? null,

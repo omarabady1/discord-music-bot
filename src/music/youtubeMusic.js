@@ -11,7 +11,10 @@ const CLIENT_VERSION = '1.20240101.00.00';
 const REQUEST_TIMEOUT_MS = 2_000;
 const BROWSE_TIMEOUT_MS = 10_000;
 const CACHE_TTL_MS = 5 * 60_000;
+const AUTH_CHECK_TTL_MS = 60_000;
 const MAX_CACHE_ENTRIES = 100;
+const EXPIRED_COOKIES_MESSAGE =
+  'Your YouTube Music session expired. Export a fresh cookies.txt from an Incognito window (then close it without signing out) and refresh.';
 const MAX_RESULTS = 10;
 const DURATION_PATTERN = /^\d{1,2}:\d{2}(?::\d{2})?$/;
 const POPULARITY_PATTERN = /^\d[\d.,]*\s*[KMB]?\s+(views|plays)$/i;
@@ -28,6 +31,41 @@ const cache = new Map();
 const inFlight = new Map();
 let warnedMissingKey = false;
 let cookieCache = { file: null, mtimeMs: 0, cookies: null };
+let authCheckCache = { file: null, mtimeMs: 0, checkedAt: 0, result: null };
+
+function isResponseLoggedIn(data) {
+  const tracking = data?.responseContext?.serviceTrackingParams;
+  if (!Array.isArray(tracking)) return null;
+
+  for (const service of tracking) {
+    for (const param of service?.params ?? []) {
+      if (param?.key === 'logged_in') {
+        if (param.value === '0') return false;
+        if (param.value === '1') return true;
+      }
+    }
+  }
+
+  return null;
+}
+
+function cacheAuthResult(result) {
+  authCheckCache = {
+    file: cookieCache.file,
+    mtimeMs: cookieCache.mtimeMs,
+    checkedAt: Date.now(),
+    result,
+  };
+  return result;
+}
+
+function markSessionExpired() {
+  return cacheAuthResult({
+    authenticated: false,
+    expired: true,
+    reason: EXPIRED_COOKIES_MESSAGE,
+  });
+}
 
 function textOf(node) {
   if (!node) return '';
@@ -427,17 +465,59 @@ export async function getAuthStatus() {
   if (!config.youtubeMusicCookiesFile) {
     return {
       authenticated: false,
+      expired: false,
       reason: 'No cookies.txt configured (set YTMUSIC_COOKIES_FILE in .env).',
     };
   }
 
+  let headers;
   try {
-    await authHeaders();
-    return { authenticated: true, reason: null };
+    headers = await authHeaders();
   } catch (error) {
     return {
       authenticated: false,
+      expired: false,
       reason: error.message ?? 'Invalid YouTube Music cookies.',
+    };
+  }
+
+  if (
+    authCheckCache.file === cookieCache.file &&
+    authCheckCache.mtimeMs === cookieCache.mtimeMs &&
+    authCheckCache.result &&
+    Date.now() - authCheckCache.checkedAt < AUTH_CHECK_TTL_MS
+  ) {
+    return authCheckCache.result;
+  }
+
+  try {
+    const response = await postInnertube(
+      'browse',
+      { browseId: 'FEmusic_liked_playlists' },
+      { headers, timeoutMs: BROWSE_TIMEOUT_MS },
+    );
+
+    if (response.status === 401 || response.status === 403) {
+      return markSessionExpired();
+    }
+
+    if (response.ok) {
+      const data = await response.json();
+      if (isResponseLoggedIn(data) === false) {
+        return markSessionExpired();
+      }
+    }
+
+    return cacheAuthResult({
+      authenticated: true,
+      expired: false,
+      reason: null,
+    });
+  } catch {
+    return {
+      authenticated: true,
+      expired: false,
+      reason: null,
     };
   }
 }
@@ -485,9 +565,8 @@ export async function getLatestPlayed() {
   }
 
   if (response.status === 401 || response.status === 403) {
-    throw new UserFacingError(
-      'YouTube Music rejected the cookies. Export a fresh cookies.txt while signed in.',
-    );
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
   }
 
   if (!response.ok) {
@@ -496,7 +575,13 @@ export async function getLatestPlayed() {
     );
   }
 
-  const latest = firstHistoryItem((await response.json())?.contents);
+  const data = await response.json();
+  if (isResponseLoggedIn(data) === false) {
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
+  }
+
+  const latest = firstHistoryItem(data?.contents);
 
   if (!latest) {
     throw new UserFacingError(
@@ -683,6 +768,11 @@ export async function getHome({ continuation = null } = {}) {
   }
 
   const data = await response.json();
+  const loggedIn = isResponseLoggedIn(data);
+  if (headers.authorization && loggedIn === false) {
+    markSessionExpired();
+  }
+
   const sectionList = continuation
     ? data?.continuationContents?.sectionListContinuation
     : data?.contents?.singleColumnBrowseResultsRenderer?.tabs?.[0]?.tabRenderer
@@ -695,7 +785,7 @@ export async function getHome({ continuation = null } = {}) {
   }
 
   return {
-    authenticated: Boolean(headers.authorization),
+    authenticated: Boolean(headers.authorization) && loggedIn !== false,
     shelves,
     continuation: extractContinuation(sectionList),
   };
@@ -710,9 +800,8 @@ export async function getLibraryPlaylists() {
   );
 
   if (response.status === 401 || response.status === 403) {
-    throw new UserFacingError(
-      'YouTube Music rejected your cookies. Re-export cookies.txt while signed in.',
-    );
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
   }
 
   if (!response.ok) {
@@ -722,6 +811,10 @@ export async function getLibraryPlaylists() {
   }
 
   const data = await response.json();
+  if (isResponseLoggedIn(data) === false) {
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
+  }
   const sections =
     data?.contents?.singleColumnBrowseResultsRenderer?.tabs?.[0]?.tabRenderer
       ?.content?.sectionListRenderer?.contents ?? [];
@@ -750,9 +843,8 @@ export async function getHistory() {
   );
 
   if (response.status === 401 || response.status === 403) {
-    throw new UserFacingError(
-      'YouTube Music rejected your cookies. Re-export cookies.txt while signed in.',
-    );
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
   }
 
   if (!response.ok) {
@@ -762,6 +854,10 @@ export async function getHistory() {
   }
 
   const data = await response.json();
+  if (isResponseLoggedIn(data) === false) {
+    markSessionExpired();
+    throw new UserFacingError(EXPIRED_COOKIES_MESSAGE);
+  }
   const sections =
     data?.contents?.singleColumnBrowseResultsRenderer?.tabs?.[0]?.tabRenderer
       ?.content?.sectionListRenderer?.contents ?? [];

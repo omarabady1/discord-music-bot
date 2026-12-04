@@ -2,15 +2,16 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $desktop = [Environment]::GetFolderPath('Desktop')
-$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
+$launcher = Join-Path $root 'scripts\launch-hidden.vbs'
 $node = (Get-Command node -ErrorAction SilentlyContinue).Source
 $shell = New-Object -ComObject WScript.Shell
 
 function New-BotShortcut([string]$name, [string]$script, [string]$description) {
     $path = Join-Path $desktop $name
     $shortcut = $shell.CreateShortcut($path)
-    $shortcut.TargetPath = $powershell
-    $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    $shortcut.TargetPath = $wscript
+    $shortcut.Arguments = "`"$launcher`" `"$script`""
     $shortcut.WorkingDirectory = $root
     $shortcut.Description = $description
     if ($node) {
@@ -22,7 +23,7 @@ function New-BotShortcut([string]$name, [string]$script, [string]$description) {
 
 New-BotShortcut 'Discord Music Bot.lnk' `
     (Join-Path $root 'scripts\start-bot.ps1') `
-    'Start the Discord music bot in the background'
+    'Start the Discord music bot and open the web remote'
 
 New-BotShortcut 'Stop Discord Music Bot.lnk' `
     (Join-Path $root 'scripts\stop-bot.ps1') `

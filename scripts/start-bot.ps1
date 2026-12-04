@@ -5,31 +5,76 @@ $logs = Join-Path $root 'logs'
 $pidFile = Join-Path $logs 'bot.pid'
 $outLog = Join-Path $logs 'bot.log'
 $errLog = Join-Path $logs 'bot.err.log'
+$envFile = Join-Path $root '.env'
 $shell = New-Object -ComObject WScript.Shell
 
 function Show-BotMessage([string]$text, [int]$seconds, [int]$icon) {
     $null = $shell.Popup($text, $seconds, 'Discord Music Bot', $icon)
 }
 
+function Get-WebRemoteUrl {
+    $port = 3000
+    $hostAddr = '127.0.0.1'
+
+    if (Test-Path $envFile) {
+        foreach ($rawLine in (Get-Content $envFile -ErrorAction SilentlyContinue)) {
+            $line = $rawLine.Trim()
+            if (-not $line -or $line.StartsWith('#')) { continue }
+
+            if ($line -match '^WEB_PORT\s*=\s*(.*)$') {
+                $val = $Matches[1].Trim().Trim('"').Trim("'")
+                $parsed = 0
+                if ([int]::TryParse($val, [ref]$parsed)) {
+                    $port = $parsed
+                }
+            } elseif ($line -match '^WEB_HOST\s*=\s*(.*)$') {
+                $val = $Matches[1].Trim().Trim('"').Trim("'")
+                if ($val) { $hostAddr = $val }
+            }
+        }
+    }
+
+    if ($port -le 0) { return $null }
+    if ($hostAddr -eq '0.0.0.0' -or $hostAddr -eq '::') { $hostAddr = '127.0.0.1' }
+    return "http://${hostAddr}:${port}"
+}
+
+function Open-WebRemote([string]$url) {
+    if (-not $url) { return }
+    Start-Process $url
+}
+
 function Get-BotProcess {
-    if (-not (Test-Path $pidFile)) { return $null }
+    if (Test-Path $pidFile) {
+        $raw = Get-Content $pidFile -Raw -ErrorAction SilentlyContinue
+        $botPid = 0
+        if ($raw -and [int]::TryParse($raw.Trim(), [ref]$botPid)) {
+            $process = Get-CimInstance Win32_Process -Filter "ProcessId = $botPid" -ErrorAction SilentlyContinue
+            if ($null -ne $process -and $process.Name -eq 'node.exe' -and $process.CommandLine -and $process.CommandLine -match 'src[\\/]index\.js') {
+                return $process
+            }
+        }
+    }
 
-    $raw = Get-Content $pidFile -Raw -ErrorAction SilentlyContinue
-    if (-not $raw) { return $null }
+    $candidates = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue
+    foreach ($proc in $candidates) {
+        if ($proc.CommandLine -and $proc.CommandLine -match 'src[\\/]index\.js') {
+            return $proc
+        }
+    }
 
-    $botPid = 0
-    if (-not [int]::TryParse($raw.Trim(), [ref]$botPid)) { return $null }
-
-    $process = Get-CimInstance Win32_Process -Filter "ProcessId = $botPid" -ErrorAction SilentlyContinue
-    if ($null -eq $process -or $process.Name -ne 'node.exe') { return $null }
-    if ($process.CommandLine -notmatch 'src[\\/]index\.js') { return $null }
-
-    return $process
+    return $null
 }
 
 try {
+    $webUrl = Get-WebRemoteUrl
+
     if ($null -ne (Get-BotProcess)) {
-        Show-BotMessage 'The bot is already running.' 4 64
+        if ($webUrl) {
+            Open-WebRemote $webUrl
+        } else {
+            Show-BotMessage 'The bot is already running.' 4 64
+        }
         exit 0
     }
 
@@ -57,17 +102,20 @@ try {
 
     $deadline = (Get-Date).AddSeconds(20)
     $online = $false
+    $webReady = $false
 
     while ((Get-Date) -lt $deadline) {
-        Start-Sleep -Milliseconds 500
+        Start-Sleep -Milliseconds 350
         $bot.Refresh()
 
         if ($bot.HasExited) { break }
 
         if (Test-Path $outLog) {
-            $loggedIn = Select-String -Path $outLog -Pattern 'Logged in as' -Quiet -ErrorAction SilentlyContinue
-            if ($loggedIn) {
-                $online = $true
+            if (-not $webReady) {
+                $webReady = Select-String -Path $outLog -Pattern 'Web remote listening at' -Quiet -ErrorAction SilentlyContinue
+            }
+            $online = Select-String -Path $outLog -Pattern 'Logged in as' -Quiet -ErrorAction SilentlyContinue
+            if ($online -and ($webReady -or -not $webUrl)) {
                 break
             }
         }
@@ -88,7 +136,9 @@ try {
         exit 1
     }
 
-    if ($online) {
+    if ($webUrl) {
+        Open-WebRemote $webUrl
+    } elseif ($online) {
         Show-BotMessage 'Discord Music Bot is online.' 3 64
     } else {
         Show-BotMessage 'The bot is starting. Check logs\bot.log if it does not appear in Discord.' 5 64

@@ -138,7 +138,7 @@ powershell -ExecutionPolicy Bypass -File scripts\create-shortcuts.ps1
 
 It adds two shortcuts to your Desktop:
 
-- **Discord Music Bot** starts the bot in the background.
+- **Discord Music Bot** starts the bot in the background and opens the web remote in your browser (or opens the web remote directly if the bot is already running).
 - **Stop Discord Music Bot** stops it again.
 
 The start shortcut writes the console output to `logs\bot.log` and errors to

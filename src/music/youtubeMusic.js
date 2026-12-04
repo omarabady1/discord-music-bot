@@ -1,10 +1,15 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { config } from '../config.js';
+import { UserFacingError } from '../errors.js';
 import { logError } from '../logger.js';
 import { parseTimestamp } from '../utils/time.js';
 
-const SEARCH_ENDPOINT = 'https://music.youtube.com/youtubei/v1/search';
+const API_BASE = 'https://music.youtube.com/youtubei/v1';
+const ORIGIN = 'https://music.youtube.com';
 const CLIENT_VERSION = '1.20240101.00.00';
 const REQUEST_TIMEOUT_MS = 2_000;
+const HISTORY_TIMEOUT_MS = 8_000;
 const CACHE_TTL_MS = 5 * 60_000;
 const MAX_CACHE_ENTRIES = 100;
 const MAX_RESULTS = 10;
@@ -139,17 +144,25 @@ function parseSearchResults(payload) {
     .map(({ rank, ...result }) => result);
 }
 
-async function requestSearch(query) {
-  const url = `${SEARCH_ENDPOINT}?key=${encodeURIComponent(config.youtubeMusicApiKey)}`;
-  const response = await fetch(url, {
+async function postInnertube(
+  endpoint,
+  body,
+  { headers = {}, timeoutMs = REQUEST_TIMEOUT_MS } = {},
+) {
+  const key = config.youtubeMusicApiKey
+    ? `?key=${encodeURIComponent(config.youtubeMusicApiKey)}`
+    : '';
+
+  return fetch(`${API_BASE}/${endpoint}${key}`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       'user-agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
         '(KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-      origin: 'https://music.youtube.com',
-      referer: 'https://music.youtube.com/',
+      origin: ORIGIN,
+      referer: `${ORIGIN}/`,
+      ...headers,
     },
     body: JSON.stringify({
       context: {
@@ -160,10 +173,14 @@ async function requestSearch(query) {
           gl: 'US',
         },
       },
-      query,
+      ...body,
     }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
+}
+
+async function requestSearch(query) {
+  const response = await postInnertube('search', { query });
 
   if (!response.ok) {
     throw new Error(`YouTube Music returned HTTP ${response.status}.`);
@@ -229,4 +246,127 @@ export async function searchYouTubeMusic(query, { limit = 8 } = {}) {
 
   const results = await pending;
   return results.slice(0, limit);
+}
+
+async function readYouTubeCookies(file) {
+  let text;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch {
+    throw new UserFacingError(
+      `Could not read the cookies file at YTMUSIC_COOKIES_FILE (${file}).`,
+    );
+  }
+
+  const cookies = new Map();
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/^#HttpOnly_/, '');
+    if (!line || line.startsWith('#')) continue;
+
+    const fields = line.split('\t');
+    if (fields.length < 7) continue;
+
+    const [domain, , , , , name, value] = fields;
+    if (domain.replace(/^\./, '').endsWith('youtube.com')) {
+      cookies.set(name, value);
+    }
+  }
+
+  return cookies;
+}
+
+async function authHeaders() {
+  if (!config.youtubeMusicCookiesFile) {
+    throw new UserFacingError(
+      'Set YTMUSIC_COOKIES_FILE to a cookies.txt from your signed-in YouTube Music account to use this command.',
+    );
+  }
+
+  const cookies = await readYouTubeCookies(config.youtubeMusicCookiesFile);
+  const sapisid = cookies.get('SAPISID') ?? cookies.get('__Secure-3PAPISID');
+
+  if (!sapisid) {
+    throw new UserFacingError(
+      'The cookies file has no signed-in YouTube session. Export it again while signed in to music.youtube.com.',
+    );
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const hash = createHash('sha1')
+    .update(`${timestamp} ${sapisid} ${ORIGIN}`)
+    .digest('hex');
+
+  return {
+    cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; '),
+    authorization: `SAPISIDHASH ${timestamp}_${hash}`,
+    'x-origin': ORIGIN,
+    'x-goog-authuser': '0',
+  };
+}
+
+function firstHistoryItem(node) {
+  if (!node || typeof node !== 'object') return null;
+
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = firstHistoryItem(child);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  const item = node.musicResponsiveListItemRenderer;
+  if (item) {
+    const videoId = itemVideoId(item);
+    const title = textOf(
+      item.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text,
+    ).trim();
+    if (videoId && title) return { videoId, title };
+  }
+
+  for (const value of Object.values(node)) {
+    const found = firstHistoryItem(value);
+    if (found) return found;
+  }
+  return null;
+}
+
+// Most recent entry of the signed-in account's YouTube Music history, which is
+// the song currently playing once it has played for a few seconds.
+export async function getLatestPlayed() {
+  const headers = await authHeaders();
+
+  let response;
+  try {
+    response = await postInnertube(
+      'browse',
+      { browseId: 'FEmusic_history' },
+      { headers, timeoutMs: HISTORY_TIMEOUT_MS },
+    );
+  } catch (error) {
+    logError('YouTube Music history request failed:', error.message ?? error);
+    throw new UserFacingError('Could not reach YouTube Music. Try again.');
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    throw new UserFacingError(
+      'YouTube Music rejected the cookies. Export a fresh cookies.txt while signed in.',
+    );
+  }
+
+  if (!response.ok) {
+    throw new UserFacingError(
+      `YouTube Music returned HTTP ${response.status} for your history.`,
+    );
+  }
+
+  const latest = firstHistoryItem((await response.json())?.contents);
+
+  if (!latest) {
+    throw new UserFacingError(
+      'Your YouTube Music history is empty. Play a song there (with history turned on) and try again.',
+    );
+  }
+
+  return latest;
 }

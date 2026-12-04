@@ -90,7 +90,7 @@ function pickThumbnail(info) {
   return thumbnails.at(-1)?.url ?? null;
 }
 
-function entryToTrack(entry) {
+export function entryToTrack(entry) {
   const id = entry.id ?? null;
   const url = /^https?:\/\//.test(entry.url ?? '')
     ? entry.url
@@ -228,6 +228,14 @@ export async function resolveInput(input) {
   }
 
   return { kind: 'track', tracks: [await search(query)] };
+}
+
+// YouTube's auto-generated radio for a song: the song first, then its "up next".
+export async function resolveMix(videoId) {
+  const id = encodeURIComponent(videoId);
+  return resolvePlaylist(
+    `https://www.youtube.com/watch?v=${id}&list=RDAMVM${id}`,
+  );
 }
 
 async function resolvePlaylist(url) {

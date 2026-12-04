@@ -12,6 +12,7 @@ import { UserFacingError, describeError } from '../errors.js';
 import { log, logError } from '../logger.js';
 import { createPcmStream } from './audio.js';
 import { resolveStream } from './youtube.js';
+import { YouTubeMusicSync } from './ytmSync.js';
 import { buildIdlePayload, buildPlayerPayload } from '../ui/nowPlaying.js';
 import { formatDuration, truncate } from '../utils/time.js';
 
@@ -41,6 +42,7 @@ export class GuildPlayer {
     this.generation = 0;
     this.suppressIdle = false;
     this.failures = 0;
+    this.ytmSync = null;
 
     this.offsetMs = 0;
     this.volume = DEFAULT_VOLUME;
@@ -201,6 +203,39 @@ export class GuildPlayer {
     }
   }
 
+  playNow(track, { requestedBy } = {}) {
+    if (this.destroyed) return;
+
+    track.requestedById = requestedBy?.id ?? null;
+    this.#remember(this.current);
+    void this.#startTrack(track, 0);
+  }
+
+  // Mirrors the account's YouTube Music playback: `latest` plays now, and each
+  // song that later reaches the top of its history replaces whatever is playing.
+  followYouTubeMusic(latest, { requestedBy } = {}) {
+    this.stopFollowing();
+    this.queue = [];
+    this.ytmSync = new YouTubeMusicSync({
+      player: this,
+      requestedBy,
+      onFail: (error) =>
+        this.stopFollowing(
+          `⚠️ Stopped following YouTube Music: ${describeError(error)}`,
+        ),
+    });
+    this.ytmSync.start(latest);
+  }
+
+  stopFollowing(notice) {
+    if (!this.ytmSync) return false;
+
+    this.ytmSync.stop();
+    this.ytmSync = null;
+    if (notice) void this.#notify(notice);
+    return true;
+  }
+
   removeUpcoming(position) {
     if (this.queue.length === 0) {
       throw new UserFacingError('The queue is empty.');
@@ -353,6 +388,7 @@ export class GuildPlayer {
     this.destroyed = true;
     this.generation += 1;
     this.onDestroy?.();
+    this.stopFollowing();
 
     this.#killAudio();
     this.#clearIdleTimer();
@@ -393,13 +429,8 @@ export class GuildPlayer {
     this.generation += 1;
     this.#killAudio();
 
-    const finished = this.current;
+    this.#remember(this.current);
     this.current = null;
-
-    if (finished) {
-      this.history.push(finished);
-      if (this.history.length > MAX_HISTORY) this.history.shift();
-    }
 
     const next = this.queue.shift();
     if (!next) {
@@ -408,6 +439,12 @@ export class GuildPlayer {
     }
 
     void this.#startTrack(next, 0);
+  }
+
+  #remember(track) {
+    if (!track) return;
+    this.history.push(track);
+    if (this.history.length > MAX_HISTORY) this.history.shift();
   }
 
   async #startTrack(track, offsetMs) {

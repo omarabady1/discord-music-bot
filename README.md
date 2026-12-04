@@ -15,6 +15,10 @@ not need to install them manually.
   terms.
 - `/search` searches YouTube Music and shows matching songs while you type;
   pick one from the list to play it.
+- `/fromytm` picks up the song playing on your YouTube Music account and
+  queues it with its radio mix.
+- `/ytmsync on` follows your YouTube Music live: when the song changes there,
+  it changes in Discord too.
 - `/playnext` adds a song or playlist to the front of the queue, so it plays
   after the current track instead of at the end.
 - `/queue` pages through the upcoming queue, 10 songs at a time.
@@ -103,6 +107,7 @@ Settings:
 | --- | --- |
 | `YOUTUBE_MUSIC_API_KEY` | Public API key used by the YouTube Music web player. Required for `/search` suggestions. |
 | `YTDLP_COOKIES_FILE` | Path to a cookies file for age-restricted or bot-checked videos. |
+| `YTMUSIC_COOKIES_FILE` | Path to a cookies file from the YouTube Music account you listen on. Required for `/fromytm`. |
 | `IDLE_DISCONNECT_MINUTES` | Minutes before leaving an idle voice channel. Default `5`; `0` disables. |
 | `YTDLP_PATH` | Override the `yt-dlp` binary path. |
 | `FFMPEG_PATH` | Override the `ffmpeg` binary path. |
@@ -143,6 +148,8 @@ Join a voice channel, then run:
 | --- | --- |
 | `/play query:<song, URL, or playlist>` | Joins your voice channel and starts playing. |
 | `/search query:<song or artist>` | Searches YouTube Music with live suggestions; the selected song plays like `/play`. |
+| `/fromytm` | Queues the song you are playing on YouTube Music, followed by its radio mix (the "up next" YouTube generates for it). |
+| `/ytmsync on` / `/ytmsync off` | Starts or stops following your YouTube Music: the bot plays what you are playing there and switches when you change songs. |
 | `/playnext query:<song, URL, or playlist>` | Adds it to the front of the queue, after the current song. |
 | `/pause` / `/resume` | Pauses or resumes the current song. |
 | `/next` | Skips to the next song. |
@@ -188,6 +195,30 @@ signed-in session"** or **"Sign in to confirm you're not a bot"**, add cookies:
 
 The cookies give the bot access to your YouTube account. Use a throwaway
 account if you are not comfortable with that.
+
+### Continue from YouTube Music (`/fromytm`, `/ytmsync`)
+
+`/fromytm` reads the most recent song in the YouTube Music history of the
+account in `YTMUSIC_COOKIES_FILE`, then queues that song's radio mix. To use it:
+
+- Export the cookies while signed in to the account you listen on, at
+  `music.youtube.com`, the same way as above, and set
+  `YTMUSIC_COOKIES_FILE` to that file. Only `/fromytm` uses it; playback does
+  not.
+- Keep YouTube history turned on for that account.
+- Let the song play for a few seconds first; YouTube Music adds it to history
+  shortly after it starts.
+
+`/ytmsync on` uses the same history. It clears the bot's queue, plays your
+current song, then checks the history every 5 seconds; when a new song is at
+the top, it replaces whatever the bot is playing. Changes reach Discord about
+5–15 seconds later, each song starts from the beginning, and pausing or seeking
+in YouTube Music is not mirrored. It stops with `/ytmsync off`, `/stop`, when
+the bot leaves the voice channel, or after about 30 seconds of failed checks.
+
+Neither command sees your exact YouTube Music queue: the queue only exists on
+the device you are listening on. Anyone in the server can run them, so they can
+see what that account is playing.
 
 ## Troubleshooting
 

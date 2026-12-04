@@ -82,20 +82,31 @@ function queueConfirmation(result, next) {
   return `${prefix} Queued **${truncate(track.title, 90)}**${duration}${suffix}.`;
 }
 
-export async function queueFromQuery(interaction, { players, next = false }) {
+export async function queueResolved(
+  interaction,
+  { players, next = false, resolve },
+) {
   const voiceChannel = requireVoiceChannel(interaction);
   requireBotVoicePermissions(interaction, voiceChannel);
   requireTextPermissions(interaction);
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-  const query = interaction.options.getString('query', true);
-  const result = await resolveInput(query);
+  const result = await resolve();
 
   const player = await players.getOrCreate(interaction, voiceChannel);
   player.enqueue(result.tracks, { requestedBy: interaction.user, next });
 
   await interaction.editReply({ content: queueConfirmation(result, next) });
+}
+
+export async function queueFromQuery(interaction, { players, next = false }) {
+  const query = interaction.options.getString('query', true);
+  await queueResolved(interaction, {
+    players,
+    next,
+    resolve: () => resolveInput(query),
+  });
 }
 
 export function getPlayer(interaction, manager) {

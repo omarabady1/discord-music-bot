@@ -230,13 +230,38 @@ the playlist again or play another playlist to add more.
 
 The bot must stay running to play music. It only makes outbound connections, so
 you do not need to open any ports or firewall rules. Any Debian/Ubuntu machine
-works: an Oracle Cloud "Always Free" VM, a Google Cloud e2-micro, a Raspberry
+works: an Azure for Students VM, an Oracle Cloud "Always Free" VM, a Raspberry
 Pi, or an old PC.
 
-### 1. Create the server (Oracle Cloud Always Free)
+### 1. Create the server
+
+Pick one option. The rest of this guide uses `USER` for the server's login name
+(`azureuser` on Azure, `ubuntu` on Oracle) and `YOUR_PUBLIC_IP` for its address.
+
+#### Option A: Azure for Students (no card required)
+
+1. Sign up at <https://azure.microsoft.com/free/students/> with your university
+   email. You get free credit for 12 months; when it runs out, resources are
+   switched off instead of charged. If your email is not accepted, verify
+   through the [GitHub Student Developer Pack](https://education.github.com/pack).
+2. Go to **Virtual machines > Create > Azure virtual machine**.
+3. Image: **Ubuntu Server 24.04 LTS**. Size: **B1s** (1 vCPU, 1 GiB), which is
+   covered by the free monthly allowance. Pick any region your subscription
+   allows.
+4. Authentication type: **SSH public key**. Username: `azureuser`. Download the
+   generated private key when prompted.
+5. Inbound ports: allow **SSH (22)** only.
+6. Create the VM and copy its **Public IP address** from the overview page.
+
+The disk and public IP may not be fully covered by the free allowance; the
+student credit easily covers them. Check **Cost Management** after the first
+week to confirm.
+
+#### Option B: Oracle Cloud Always Free (card required)
 
 1. Sign up at <https://www.oracle.com/cloud/free/>. A card is required for
-   verification; Always Free resources are not charged.
+   verification; Always Free resources are not charged. Your home region cannot
+   be changed later, and free resources only run there.
 2. Go to **Compute > Instances > Create instance**.
 3. Image: **Ubuntu 24.04**. Shape: **VM.Standard.A1.Flex** (Ampere ARM), 1 OCPU
    and 6 GB memory is plenty. If A1 capacity is unavailable in your region, use
@@ -245,10 +270,12 @@ Pi, or an old PC.
    public key).
 5. Create the instance and copy its **Public IP address**.
 
-Connect from a terminal on your PC:
+#### Connect
+
+From a terminal on your PC:
 
 ```bash
-ssh -i path/to/private.key ubuntu@YOUR_PUBLIC_IP
+ssh -i path/to/private.key USER@YOUR_PUBLIC_IP
 ```
 
 ### 2. Install the bot
@@ -294,11 +321,11 @@ to export `cookies.txt` (preferably from a throwaway YouTube account), copy it
 to the server from your PC, and point `.env` at it:
 
 ```bash
-scp -i path/to/private.key cookies.txt ubuntu@YOUR_PUBLIC_IP:~/discord-music-bot/
+scp -i path/to/private.key cookies.txt USER@YOUR_PUBLIC_IP:~/discord-music-bot/
 ```
 
 ```env
-YTDLP_COOKIES_FILE=/home/ubuntu/discord-music-bot/cookies.txt
+YTDLP_COOKIES_FILE=/home/USER/discord-music-bot/cookies.txt
 ```
 
 Then `sudo systemctl restart discord-music-bot`. Cookies expire eventually;

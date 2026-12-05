@@ -17,7 +17,6 @@ const state = {
 };
 
 const el = {
-  ambientBg: document.getElementById('ambient-bg'),
   authGate: document.getElementById('auth-gate'),
   authForm: document.getElementById('auth-form'),
   authPassword: document.getElementById('auth-password'),
@@ -26,10 +25,13 @@ const el = {
   guildSelect: document.getElementById('guild-select'),
   voiceChannels: document.getElementById('voice-channels'),
   disconnectBtn: document.getElementById('disconnect-btn'),
-  sidebarPlaylists: document.getElementById('sidebar-playlists-list'),
   ytmBanner: document.getElementById('ytm-auth-banner'),
   searchForm: document.getElementById('search-form'),
   searchInput: document.getElementById('search-input'),
+  themeToggleBtn: document.getElementById('theme-toggle-btn'),
+  themeSunIcon: document.getElementById('theme-sun-icon'),
+  themeMoonIcon: document.getElementById('theme-moon-icon'),
+  themeToggleLabel: document.getElementById('theme-toggle-label'),
   mainContent: document.getElementById('main-content'),
   queueDock: document.getElementById('queue-dock'),
   queueCount: document.getElementById('queue-count'),
@@ -51,10 +53,12 @@ const el = {
   loadingSpinner: document.getElementById('loading-spinner'),
   nextBtn: document.getElementById('next-btn'),
   seekSlider: document.getElementById('seek-slider'),
+  seekFill: document.getElementById('seek-fill'),
   timeCurrent: document.getElementById('time-current'),
   timeTotal: document.getElementById('time-total'),
   muteBtn: document.getElementById('mute-btn'),
   volumeSlider: document.getElementById('volume-slider'),
+  volumeFill: document.getElementById('volume-fill'),
   volumeValue: document.getElementById('volume-value'),
   toastContainer: document.getElementById('toast-container'),
   sidebar: document.querySelector('.sidebar'),
@@ -62,6 +66,29 @@ const el = {
   mobileQueueBtn: document.getElementById('mobile-queue-btn'),
   closeQueueBtn: document.getElementById('close-queue-btn'),
 };
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(mode) {
+  const next = mode === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('themeMode', next);
+  const isLight = next === 'light';
+  el.themeSunIcon?.classList.toggle('hidden', !isLight);
+  el.themeMoonIcon?.classList.toggle('hidden', isLight);
+  if (el.themeToggleLabel) {
+    el.themeToggleLabel.textContent = isLight ? 'Dark' : 'Light';
+  }
+  el.themeToggleBtn?.setAttribute(
+    'aria-label',
+    isLight ? 'Switch to dark theme' : 'Switch to light theme',
+  );
+  if (state.view === 'home') {
+    renderHomeSpotlight();
+  }
+}
 
 function formatTime(ms) {
   if (!Number.isFinite(ms) || ms < 0) return '0:00';
@@ -153,6 +180,7 @@ function setPlayerSnapshot(guildId, snapshot) {
     renderVoicePanel();
     renderTransport();
     renderQueueDock();
+    renderHomeSpotlight();
     highlightPlayingRows();
   }
 }
@@ -166,6 +194,7 @@ function connectWs() {
 
   ws.addEventListener('open', () => {
     el.wsIndicator.textContent = 'Live';
+    el.wsIndicator.title = 'Connected live to Discord bot';
     el.wsIndicator.className = 'ws-pill live';
   });
 
@@ -184,19 +213,22 @@ function connectWs() {
       renderVoicePanel();
       renderTransport();
       renderQueueDock();
+      renderHomeSpotlight();
       highlightPlayingRows();
     } else if (msg.type === 'guilds') {
       state.guilds = msg.guilds ?? [];
       renderVoicePanel();
       renderTransport();
       renderQueueDock();
+      renderHomeSpotlight();
     } else if (msg.type === 'player') {
       setPlayerSnapshot(msg.guildId, msg.player);
     }
   });
 
   ws.addEventListener('close', () => {
-    el.wsIndicator.textContent = 'Reconnecting';
+    el.wsIndicator.textContent = 'Syncing';
+    el.wsIndicator.title = 'Reconnecting to Discord bot...';
     el.wsIndicator.className = 'ws-pill offline';
     setTimeout(connectWs, 2000);
   });
@@ -212,7 +244,7 @@ function renderYtmBanner() {
   el.ytmBanner.classList.remove('hidden');
   el.ytmBanner.textContent =
     state.ytmAuth?.reason ||
-    'Add cookies.txt to personalize recommendations and unlock Library.';
+    'Add cookies.txt to personalize recommendations and load your Library.';
 }
 
 function renderVoicePanel() {
@@ -268,29 +300,6 @@ function renderVoicePanel() {
     .join('');
 }
 
-function renderSidebarPlaylists() {
-  if (!state.library.playlists.length) {
-    el.sidebarPlaylists.innerHTML =
-      '<div class="muted" style="font-size:12px;padding:6px 8px">Sign in with cookies.txt to see playlists.</div>';
-    return;
-  }
-
-  el.sidebarPlaylists.innerHTML = state.library.playlists
-    .map(
-      (pl) => `
-      <button
-        class="playlist-link ${state.view === 'playlist' && state.playlistBrowseId === pl.browseId ? 'active' : ''}"
-        data-browse-id="${escapeHtml(pl.browseId)}"
-        type="button"
-      >
-        <img src="${escapeHtml(pl.thumbnail || '')}" alt="" loading="lazy" />
-        <span>${escapeHtml(pl.title)}</span>
-      </button>
-    `,
-    )
-    .join('');
-}
-
 /* ---------- Rendering: Transport & Queue Dock ---------- */
 
 function renderTransport() {
@@ -298,12 +307,9 @@ function renderTransport() {
   const track = player?.current ?? null;
 
   if (track?.thumbnail) {
-    el.ambientBg.style.backgroundImage = `url("${track.thumbnail}")`;
-    el.ambientBg.classList.add('active');
     el.nowArtImg.src = track.thumbnail;
     el.nowArtImg.classList.remove('hidden');
   } else {
-    el.ambientBg.classList.remove('active');
     el.nowArtImg.classList.add('hidden');
   }
 
@@ -332,10 +338,15 @@ function renderTransport() {
   }
 
   if (player) {
-    el.volumeSlider.value = String(player.volumePercent ?? 15);
-    el.volumeValue.textContent = `${player.volumePercent ?? 15}%`;
+    const vol = player.volumePercent ?? 15;
+    el.volumeSlider.value = String(vol);
+    el.volumeValue.textContent = `${vol}%`;
+    if (el.volumeFill) el.volumeFill.style.width = `${vol}%`;
     el.autoplayToggle.checked = Boolean(player.autoplay);
     el.historyToggle.checked = player.saveHistory !== false;
+  } else {
+    const vol = Number(el.volumeSlider.value || 15);
+    if (el.volumeFill) el.volumeFill.style.width = `${vol}%`;
   }
   el.historyToggle.disabled = !state.ytmAuth.authenticated;
 }
@@ -343,22 +354,31 @@ function renderTransport() {
 function updateSeekVisual() {
   const player = activePlayer();
   const track = player?.current;
+  const spotFill = document.getElementById('spotlight-progress-fill');
+  const spotTime = document.getElementById('spotlight-time');
+
   if (!track) {
     el.seekSlider.value = '0';
     el.timeCurrent.textContent = '0:00';
     el.timeTotal.textContent = '0:00';
+    if (el.seekFill) el.seekFill.style.width = '0%';
+    if (spotFill) spotFill.style.width = '0%';
+    if (spotTime) spotTime.textContent = '0:00 / 0:00';
     return;
   }
 
   const pos = interpolatedPositionMs(player);
   const dur = track.durationMs ?? 0;
-  el.timeCurrent.textContent = formatTime(pos);
-  el.timeTotal.textContent = dur ? formatTime(dur) : '--:--';
-  if (dur > 0) {
-    el.seekSlider.value = String(Math.round((pos / dur) * 1000));
-  } else {
-    el.seekSlider.value = '0';
-  }
+  const curText = formatTime(pos);
+  const totText = dur ? formatTime(dur) : '--:--';
+  el.timeCurrent.textContent = curText;
+  el.timeTotal.textContent = totText;
+
+  const pct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
+  el.seekSlider.value = dur > 0 ? String(Math.round((pos / dur) * 1000)) : '0';
+  if (el.seekFill) el.seekFill.style.width = `${pct.toFixed(2)}%`;
+  if (spotFill) spotFill.style.width = `${pct.toFixed(2)}%`;
+  if (spotTime) spotTime.textContent = `${curText} / ${totText}`;
 }
 
 function renderQueueDock() {
@@ -402,13 +422,13 @@ function renderQueueDock() {
   queue.forEach((track, idx) => {
     if (track.source !== 'radio' && !shownManualHeader) {
       shownManualHeader = true;
-      html += '<div class="queue-section-label">Next in queue</div>';
+      html += '<div class="queue-group-title">Next in queue</div>';
     } else if (track.source === 'radio' && !shownRadioHeader) {
       shownRadioHeader = true;
       const label = player?.radio?.activeChipLabel
         ? `Autoplay radio · ${player.radio.activeChipLabel}`
         : 'Autoplay radio';
-      html += `<div class="queue-section-label">${escapeHtml(label)}</div>`;
+      html += `<div class="queue-group-title">${escapeHtml(label)}</div>`;
     }
 
     html += `
@@ -427,7 +447,7 @@ function renderQueueDock() {
   });
 
   if (player?.radio?.loading) {
-    html += '<div class="queue-section-label">Loading more recommendations...</div>';
+    html += '<div class="queue-group-title">Loading more recommendations...</div>';
   }
 
   el.queueList.innerHTML = html;
@@ -469,14 +489,17 @@ function renderTrackRow(track, { playlistIndex = null } = {}) {
         <img src="${escapeHtml(track.thumbnail || '')}" alt="" loading="lazy" />
       </div>
       <div class="track-info">
-        <div class="track-title" title="${escapeHtml(track.title)}">${escapeHtml(track.title)}</div>
+        <div class="track-title" title="${escapeHtml(track.title)}">
+          <span class="track-playing-dot" aria-hidden="true"></span>
+          <span class="track-title-text">${escapeHtml(track.title)}</span>
+        </div>
         <div class="track-artist" title="${escapeHtml(track.artist || track.subtitle || '')}">${escapeHtml(track.artist || track.subtitle || '')}</div>
       </div>
       <div class="track-actions">
         <button class="mini-action" data-action="play-next" type="button">Play next</button>
         <button class="mini-action" data-action="add-queue" type="button">+ Queue</button>
       </div>
-      <div class="track-duration mono">${track.durationMs ? formatTime(track.durationMs) : ''}</div>
+      <div class="track-duration num">${track.durationMs ? formatTime(track.durationMs) : ''}</div>
     </div>
   `;
 }
@@ -513,15 +536,165 @@ function renderMediaCard(item) {
 
 function showSkeleton() {
   el.mainContent.innerHTML = `
-    <div class="skeleton-grid">
-      <div class="skeleton-box"></div>
-      <div class="skeleton-box"></div>
-      <div class="skeleton-box"></div>
-      <div class="skeleton-box"></div>
-      <div class="skeleton-box"></div>
-      <div class="skeleton-box"></div>
+    <div class="skeleton-wrap" aria-hidden="true">
+      <div class="skeleton-spotlight"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+      </div>
     </div>
   `;
+}
+
+function listenerChipPalette(name, index) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) % 360;
+  }
+  const hue = (hash + index * 72) % 360;
+  if (currentTheme() === 'light') {
+    return {
+      bg: `hsl(${hue} 42% 91%)`,
+      fg: `hsl(${hue} 45% 24%)`,
+      badgeBg: `hsl(${hue} 38% 82%)`,
+    };
+  }
+  return {
+    bg: `hsl(${hue} 24% 21%)`,
+    fg: `hsl(${hue} 45% 86%)`,
+    badgeBg: `hsl(${hue} 30% 28%)`,
+  };
+}
+
+function renderHomeSpotlight() {
+  const container = document.getElementById('home-spotlight');
+  if (!container) return;
+
+  const guild = activeGuild();
+  const player = activePlayer();
+  const track = player?.current ?? null;
+  const connectedVc = guild?.voiceChannels?.find((vc) => vc.id === guild.connectedChannelId) ?? null;
+  const occupiedVc = guild?.voiceChannels?.find((vc) => vc.members.length > 0) ?? null;
+  const targetVc = connectedVc ?? occupiedVc ?? guild?.voiceChannels?.[0] ?? null;
+
+  const isPlaying = player?.status === 'playing' && !player.isPaused;
+  const isLoading = player?.status === 'loading';
+  const statusLabel = isLoading
+    ? 'Buffering track'
+    : isPlaying
+      ? 'Playing in Discord'
+      : track
+        ? 'Paused'
+        : 'Ready to play';
+
+  const pos = track ? interpolatedPositionMs(player) : 0;
+  const dur = track?.durationMs ?? 0;
+  const pct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
+  const timeText = track ? `${formatTime(pos)} / ${dur ? formatTime(dur) : '--:--'}` : '0:00 / 0:00';
+
+  const members = targetVc?.members ?? [];
+  const visibleMembers = members.slice(0, 3);
+  const extraCount = members.length > 3 ? members.length - 3 : 0;
+
+  const listenersHtml = visibleMembers.length
+    ? visibleMembers
+        .map((m, i) => {
+          const pal = listenerChipPalette(m.name || 'Listener', i);
+          const initial = (m.name || '?').trim().charAt(0).toUpperCase();
+          return `
+            <span class="listener-chip" style="background:${pal.bg};color:${pal.fg}">
+              <span class="listener-initial" style="background:${pal.badgeBg};color:${pal.fg}">${escapeHtml(initial)}</span>
+              <span>${escapeHtml(m.name)}</span>
+            </span>
+          `;
+        })
+        .join('') +
+      (extraCount > 0 ? `<span class="listener-empty num">+${extraCount} more</span>` : '')
+    : `<span class="listener-empty">${connectedVc ? 'Listening solo' : 'No listeners in channel'}</span>`;
+
+  const roomActionHtml = connectedVc
+    ? '<button class="btn-outline-sm" data-spotlight-action="stop" type="button">Leave</button>'
+    : targetVc
+      ? `<button class="btn-outline-sm" data-spotlight-join="${escapeHtml(targetVc.id)}" type="button">Join</button>`
+      : '';
+
+  const roomChannelTitle = connectedVc
+    ? connectedVc.name
+    : targetVc
+      ? targetVc.name
+      : 'No voice channel';
+  const roomStatusPill = connectedVc
+    ? '<span class="room-status-pill live">Connected</span>'
+    : '<span class="room-status-pill">Standby</span>';
+
+  container.innerHTML = `
+    <div class="spotlight-player">
+      <div class="spotlight-art">
+        ${
+          track?.thumbnail
+            ? `<img src="${escapeHtml(track.thumbnail)}" alt="" />`
+            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>`
+        }
+      </div>
+      <div class="spotlight-body">
+        <div class="spotlight-status-row">
+          <span class="${track && isPlaying ? 'live-dot' : 'idle-dot'}" aria-hidden="true"></span>
+          <span>${escapeHtml(statusLabel)}</span>
+        </div>
+        <div class="spotlight-title" title="${escapeHtml(track ? track.title : 'Nothing queued yet')}">
+          ${escapeHtml(track ? track.title : 'Nothing queued yet')}
+        </div>
+        <div class="spotlight-artist">
+          ${escapeHtml(track ? track.artist || 'YouTube Music' : 'Pick a song below or search to start Discord radio')}
+        </div>
+        ${
+          track
+            ? `
+          <div class="spotlight-progress-row">
+            <div class="spotlight-track">
+              <div id="spotlight-progress-fill" class="spotlight-fill" style="width:${pct.toFixed(2)}%"></div>
+            </div>
+            <span id="spotlight-time" class="spotlight-time num">${escapeHtml(timeText)}</span>
+          </div>
+          <div class="spotlight-controls">
+            <button class="btn-primary-sm" data-spotlight-action="toggle" type="button">${isPlaying ? 'Pause' : 'Play'}</button>
+            <button class="btn-outline-sm" data-spotlight-action="next" type="button">Skip</button>
+          </div>
+        `
+            : ''
+        }
+      </div>
+    </div>
+    <div class="spotlight-room">
+      <div class="room-head">
+        <div style="min-width:0">
+          <div class="room-channel">${escapeHtml(roomChannelTitle)}</div>
+          <div class="room-guild">${escapeHtml(guild?.name || 'No Discord server selected')}</div>
+        </div>
+        ${roomStatusPill}
+      </div>
+      <div class="room-foot">
+        <div class="listener-strip">${listenersHtml}</div>
+        ${roomActionHtml}
+      </div>
+    </div>
+  `;
+
+  const subtitle = document.getElementById('home-room-subtitle');
+  if (subtitle) {
+    subtitle.textContent = connectedVc
+      ? `Streaming to ${connectedVc.name}`
+      : guild
+        ? guild.name
+        : 'Select a Discord channel';
+  }
 }
 
 /* ---------- Views ---------- */
@@ -530,7 +703,6 @@ function setActiveNav(view) {
   for (const btn of document.querySelectorAll('[data-view]')) {
     btn.classList.toggle('active', btn.dataset.view === view);
   }
-  renderSidebarPlaylists();
 }
 
 async function openView(view, { force = false } = {}) {
@@ -571,18 +743,30 @@ async function renderHomeView({ force = false } = {}) {
         loaded: true,
       };
     } catch (error) {
-      el.mainContent.innerHTML = `<div class="empty-state"><h3>Could not load Home</h3><p>${escapeHtml(error.message)}</p></div>`;
+      el.mainContent.innerHTML = `
+        <div class="view-header"><h1>Home</h1></div>
+        <div class="empty-state"><h3>Could not load Home</h3><p>${escapeHtml(error.message)}</p></div>
+      `;
       return;
     }
   }
 
   if (!state.home.shelves.length) {
-    el.mainContent.innerHTML =
-      '<div class="empty-state"><h3>No recommendations returned</h3><p>Check your internet connection or refresh your YouTube Music cookies.txt.</p></div>';
+    el.mainContent.innerHTML = `
+      <div class="view-header"><h1>Home</h1></div>
+      <div class="empty-state"><h3>No recommendations returned</h3><p>Check your internet connection or refresh your YouTube Music cookies.txt.</p></div>
+    `;
     return;
   }
 
   el.mainContent.innerHTML =
+    `
+      <div class="view-header">
+        <h1>Home</h1>
+        <span id="home-room-subtitle" class="view-subtitle"></span>
+      </div>
+      <section id="home-spotlight" class="home-spotlight" aria-label="Listening room"></section>
+    ` +
     state.home.shelves
       .map((shelf) => {
         const body =
@@ -600,6 +784,8 @@ async function renderHomeView({ force = false } = {}) {
     (state.home.continuation
       ? '<div><button id="load-more-home" class="btn-secondary" type="button">Load more recommendations</button></div>'
       : '');
+
+  renderHomeSpotlight();
 }
 
 async function loadMoreHome() {
@@ -625,24 +811,12 @@ async function loadMoreHome() {
   }
 }
 
-async function ensureLibraryLoaded({ force = false } = {}) {
-  if (state.library.loaded && !force) return;
-  try {
-    const data = await api('/api/ytm/library');
-    state.library = { playlists: data.playlists ?? [], loaded: true };
-    renderSidebarPlaylists();
-  } catch {
-    renderSidebarPlaylists();
-  }
-}
-
 async function renderLibraryView({ force = false } = {}) {
   if (!state.library.loaded || force) {
     showSkeleton();
     try {
       const data = await api('/api/ytm/library');
       state.library = { playlists: data.playlists ?? [], loaded: true };
-      renderSidebarPlaylists();
     } catch (error) {
       el.mainContent.innerHTML = `<div class="empty-state"><h3>Connect YouTube Music</h3><p>${escapeHtml(error.message)}</p></div>`;
       return;
@@ -747,7 +921,9 @@ async function renderSearchView(query) {
     return;
   }
 
-  const parts = [];
+  const parts = [
+    `<div class="view-header"><h1>Search results</h1><span class="view-subtitle">“${escapeHtml(trimmed)}”</span></div>`,
+  ];
   if (results.topResult) {
     const tr = results.topResult;
     const attrs =
@@ -795,9 +971,9 @@ async function renderSearchView(query) {
     `);
   }
 
-  el.mainContent.innerHTML = parts.length
+  el.mainContent.innerHTML = parts.length > 1
     ? parts.join('')
-    : `<div class="empty-state"><h3>No results for "${escapeHtml(trimmed)}"</h3><p>Try a different song title or artist.</p></div>`;
+    : `<div class="view-header"><h1>Search results</h1></div><div class="empty-state"><h3>No results for "${escapeHtml(trimmed)}"</h3><p>Try a different song title or artist.</p></div>`;
 }
 
 /* ---------- Bot Control Actions ---------- */
@@ -924,7 +1100,12 @@ el.guildSelect.addEventListener('change', () => {
   renderVoicePanel();
   renderTransport();
   renderQueueDock();
+  renderHomeSpotlight();
   highlightPlayingRows();
+});
+
+el.themeToggleBtn?.addEventListener('click', () => {
+  applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
 });
 
 el.voiceChannels.addEventListener('click', (event) => {
@@ -943,13 +1124,6 @@ for (const btn of document.querySelectorAll('[data-view]')) {
     void openView(btn.dataset.view);
   });
 }
-
-el.sidebarPlaylists.addEventListener('click', (event) => {
-  const btn = event.target.closest('[data-browse-id]');
-  if (!btn) return;
-  el.sidebar.classList.remove('open');
-  void openPlaylistView(btn.dataset.browseId);
-});
 
 el.searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -976,6 +1150,18 @@ el.mainContent.addEventListener('click', (event) => {
   }
   if (event.target.id === 'shuffle-all-btn' && state.playlistBrowseId) {
     void playBrowsePlaylist(state.playlistBrowseId, { shuffle: true });
+    return;
+  }
+
+  const spotlightActionBtn = event.target.closest('[data-spotlight-action]');
+  if (spotlightActionBtn) {
+    void sendControl(spotlightActionBtn.dataset.spotlightAction);
+    return;
+  }
+
+  const spotlightJoinBtn = event.target.closest('[data-spotlight-join]');
+  if (spotlightJoinBtn) {
+    void joinVoiceChannel(spotlightJoinBtn.dataset.spotlightJoin);
     return;
   }
 
@@ -1166,8 +1352,10 @@ el.seekSlider.addEventListener('input', () => {
   state.seeking = true;
   const dur = activePlayer()?.current?.durationMs ?? 0;
   if (dur > 0) {
-    const targetMs = (Number(el.seekSlider.value) / 1000) * dur;
+    const ratio = Number(el.seekSlider.value) / 1000;
+    const targetMs = ratio * dur;
     el.timeCurrent.textContent = formatTime(targetMs);
+    if (el.seekFill) el.seekFill.style.width = `${(ratio * 100).toFixed(2)}%`;
   }
 });
 
@@ -1184,6 +1372,7 @@ let volumeTimer = null;
 el.volumeSlider.addEventListener('input', () => {
   const val = Number(el.volumeSlider.value);
   el.volumeValue.textContent = `${val}%`;
+  if (el.volumeFill) el.volumeFill.style.width = `${val}%`;
   clearTimeout(volumeTimer);
   volumeTimer = setTimeout(() => {
     void sendControl('volume', val);
@@ -1196,11 +1385,13 @@ el.muteBtn.addEventListener('click', () => {
     state.lastVolumeBeforeMute = current;
     el.volumeSlider.value = '0';
     el.volumeValue.textContent = '0%';
+    if (el.volumeFill) el.volumeFill.style.width = '0%';
     void sendControl('volume', 0);
   } else {
     const restored = state.lastVolumeBeforeMute || 15;
     el.volumeSlider.value = String(restored);
     el.volumeValue.textContent = `${restored}%`;
+    if (el.volumeFill) el.volumeFill.style.width = `${restored}%`;
     void sendControl('volume', restored);
   }
 });
@@ -1252,6 +1443,7 @@ setInterval(() => {
 }, 250);
 
 async function bootstrap() {
+  applyTheme(currentTheme());
   const auth = await fetch('/api/auth/status').then((r) => r.json());
   if (auth.required && !auth.authenticated) {
     el.authGate.classList.remove('hidden');
@@ -1268,10 +1460,7 @@ async function bootstrap() {
   renderTransport();
   renderQueueDock();
 
-  await Promise.all([
-    openView('home'),
-    state.ytmAuth.authenticated ? ensureLibraryLoaded() : Promise.resolve(),
-  ]);
+  await openView('home');
 }
 
 void bootstrap();

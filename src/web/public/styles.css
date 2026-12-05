@@ -379,11 +379,12 @@ select:focus-visible {
   min-width: 0;
 }
 
-.brand-mark-svg {
-  width: 22px;
-  height: 22px;
-  color: var(--accent);
+.brand-mark-img {
+  width: 26px;
+  height: 26px;
+  display: block;
   flex-shrink: 0;
+  object-fit: contain;
 }
 
 .brand-name {
@@ -2443,6 +2444,11 @@ select:focus-visible {
   text-transform: uppercase;
 }
 
+.auth-card .brand-mark-img {
+  width: 28px;
+  height: 28px;
+}
+
 .auth-card input {
   height: 38px;
   padding: 0 12px;
@@ -2762,10 +2768,6 @@ select:focus-visible {
 }
 
 /* Seamless Cyclorama (Luxorama Atmospheric Stage) */
-:root[data-theme='cyclorama'] .brand-mark-svg {
-  color: var(--accent-cobalt-ink);
-}
-
 :root[data-theme='cyclorama'] .search-box input:focus,
 :root[data-theme='cyclorama'] .media-card:hover,
 :root[data-theme='cyclorama'] .top-result-card:hover,

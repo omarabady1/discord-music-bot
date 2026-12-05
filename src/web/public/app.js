@@ -31,7 +31,11 @@ const el = {
   themeToggleBtn: document.getElementById('theme-toggle-btn'),
   themeSunIcon: document.getElementById('theme-sun-icon'),
   themeMoonIcon: document.getElementById('theme-moon-icon'),
+  themeCycloramaIcon: document.getElementById('theme-cyclorama-icon'),
   themeToggleLabel: document.getElementById('theme-toggle-label'),
+  themeMenu: document.getElementById('theme-menu'),
+  themeControl: document.querySelector('.theme-control'),
+  sidebarListeners: document.getElementById('sidebar-listeners'),
   mainContent: document.getElementById('main-content'),
   queueDock: document.getElementById('queue-dock'),
   queueCount: document.getElementById('queue-count'),
@@ -67,24 +71,45 @@ const el = {
   closeQueueBtn: document.getElementById('close-queue-btn'),
 };
 
+const THEME_LABELS = {
+  dark: 'Deep Dive',
+  light: 'Blueprint',
+  cyclorama: 'Cyclorama',
+};
+
 function currentTheme() {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const mode = document.documentElement.dataset.theme;
+  return Object.hasOwn(THEME_LABELS, mode) ? mode : 'dark';
+}
+
+function setThemeMenuOpen(open) {
+  if (!el.themeMenu || !el.themeToggleBtn) return;
+  el.themeMenu.classList.toggle('hidden', !open);
+  el.themeToggleBtn.setAttribute('aria-expanded', String(open));
 }
 
 function applyTheme(mode) {
-  const next = mode === 'light' ? 'light' : 'dark';
+  const next = Object.hasOwn(THEME_LABELS, mode) ? mode : 'dark';
   document.documentElement.dataset.theme = next;
   localStorage.setItem('themeMode', next);
-  const isLight = next === 'light';
-  el.themeSunIcon?.classList.toggle('hidden', !isLight);
-  el.themeMoonIcon?.classList.toggle('hidden', isLight);
+  el.themeMoonIcon?.classList.toggle('hidden', next !== 'dark');
+  el.themeSunIcon?.classList.toggle('hidden', next !== 'light');
+  el.themeCycloramaIcon?.classList.toggle('hidden', next !== 'cyclorama');
   if (el.themeToggleLabel) {
-    el.themeToggleLabel.textContent = isLight ? 'Dark' : 'Light';
+    el.themeToggleLabel.textContent = THEME_LABELS[next];
   }
   el.themeToggleBtn?.setAttribute(
     'aria-label',
-    isLight ? 'Switch to dark theme' : 'Switch to light theme',
+    `Theme: ${THEME_LABELS[next]}. Choose theme`,
   );
+  if (el.themeMenu) {
+    for (const option of el.themeMenu.querySelectorAll('[data-theme-choice]')) {
+      const isSelected = option.dataset.themeChoice === next;
+      option.classList.toggle('active', isSelected);
+      option.setAttribute('aria-checked', String(isSelected));
+    }
+  }
+  renderVoicePanel();
   if (state.view === 'home') {
     renderHomeSpotlight();
   }
@@ -247,6 +272,61 @@ function renderYtmBanner() {
     'Add cookies.txt to personalize recommendations and load your Library.';
 }
 
+function renderSidebarListeners(guild) {
+  if (!el.sidebarListeners) return;
+
+  if (!guild) {
+    el.sidebarListeners.innerHTML = '';
+    return;
+  }
+
+  const connectedVc = guild.voiceChannels?.find((vc) => vc.id === guild.connectedChannelId) ?? null;
+  const occupiedVc = guild.voiceChannels?.find((vc) => vc.members.length > 0) ?? null;
+  const targetVc = connectedVc ?? occupiedVc ?? guild.voiceChannels?.[0] ?? null;
+
+  const members = targetVc?.members ?? [];
+  const visibleMembers = members.slice(0, 4);
+  const extraCount = members.length > 4 ? members.length - 4 : 0;
+
+  const listenersHtml = visibleMembers.length
+    ? visibleMembers
+        .map((m, i) => {
+          const pal = listenerChipPalette(m.name || 'Listener', i);
+          const initial = (m.name || '?').trim().charAt(0).toUpperCase();
+          return `
+            <span class="listener-chip" style="background:${pal.bg};color:${pal.fg}">
+              <span class="listener-initial" style="background:${pal.badgeBg};color:${pal.fg}">${escapeHtml(initial)}</span>
+              <span>${escapeHtml(m.name)}</span>
+            </span>
+          `;
+        })
+        .join('') +
+      (extraCount > 0 ? `<span class="listener-empty num">+${extraCount}</span>` : '')
+    : `<span class="listener-empty">${connectedVc ? 'Listening solo' : 'No listeners in channel'}</span>`;
+
+  const channelLabel = connectedVc
+    ? connectedVc.name
+    : targetVc
+      ? targetVc.name
+      : 'No voice channel';
+  const statusPill = connectedVc
+    ? '<span class="room-status-pill live">Connected</span>'
+    : targetVc
+      ? `<button class="btn-outline-sm" data-sidebar-join="${escapeHtml(targetVc.id)}" type="button">Join</button>`
+      : '<span class="room-status-pill">Standby</span>';
+
+  el.sidebarListeners.innerHTML = `
+    <div class="sidebar-listeners-head">
+      <span class="rail-heading">Listeners · ${String(members.length).padStart(2, '0')}</span>
+      ${statusPill}
+    </div>
+    <div class="sidebar-listeners-meta">
+      <span class="sidebar-channel-name">${escapeHtml(channelLabel)}</span>
+    </div>
+    <div class="listener-strip">${listenersHtml}</div>
+  `;
+}
+
 function renderVoicePanel() {
   const guild = activeGuild();
 
@@ -261,8 +341,9 @@ function renderVoicePanel() {
 
   if (!guild) {
     el.voiceChannels.innerHTML =
-      '<div class="muted" style="font-size:12px;padding:6px">Invite the bot to a server to start.</div>';
+      '<div class="muted" style="font-size:12px;padding:10px 14px">Invite the bot to a server to start.</div>';
     el.disconnectBtn.classList.add('hidden');
+    renderSidebarListeners(null);
     return;
   }
 
@@ -270,7 +351,8 @@ function renderVoicePanel() {
 
   if (!guild.voiceChannels.length) {
     el.voiceChannels.innerHTML =
-      '<div class="muted" style="font-size:12px;padding:6px">No accessible voice channels.</div>';
+      '<div class="muted" style="font-size:12px;padding:10px 14px">No accessible voice channels.</div>';
+    renderSidebarListeners(guild);
     return;
   }
 
@@ -285,19 +367,20 @@ function renderVoicePanel() {
 
       return `
         <button
-          class="voice-item ${isConnected ? 'connected' : ''} ${isOccupied ? 'occupied' : ''}"
+          class="voice-item spine-row ${isConnected ? 'connected' : ''} ${isOccupied ? 'occupied' : ''}"
           data-vc-id="${escapeHtml(vc.id)}"
           type="button"
         >
           <span class="voice-item-main">
-            <span class="voice-dot"></span>
             <span class="voice-name">${escapeHtml(vc.name)}</span>
           </span>
-          <span class="voice-members">${escapeHtml(isConnected ? 'Joined' : memberLabel)}</span>
+          <span class="voice-members">${escapeHtml(isConnected ? 'Active' : memberLabel)}</span>
         </button>
       `;
     })
     .join('');
+
+  renderSidebarListeners(guild);
 }
 
 /* ---------- Rendering: Transport & Queue Dock ---------- */
@@ -355,7 +438,9 @@ function updateSeekVisual() {
   const player = activePlayer();
   const track = player?.current;
   const spotFill = document.getElementById('spotlight-progress-fill');
-  const spotTime = document.getElementById('spotlight-time');
+  const spotElapsed = document.getElementById('spotlight-elapsed');
+  const spotDuration = document.getElementById('spotlight-duration');
+  const spotSlider = document.getElementById('spotlight-seek-slider');
 
   if (!track) {
     el.seekSlider.value = '0';
@@ -363,7 +448,9 @@ function updateSeekVisual() {
     el.timeTotal.textContent = '0:00';
     if (el.seekFill) el.seekFill.style.width = '0%';
     if (spotFill) spotFill.style.width = '0%';
-    if (spotTime) spotTime.textContent = '0:00 / 0:00';
+    if (spotSlider) spotSlider.value = '0';
+    if (spotElapsed) spotElapsed.textContent = '0:00';
+    if (spotDuration) spotDuration.textContent = '/ 0:00';
     return;
   }
 
@@ -375,10 +462,13 @@ function updateSeekVisual() {
   el.timeTotal.textContent = totText;
 
   const pct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
-  el.seekSlider.value = dur > 0 ? String(Math.round((pos / dur) * 1000)) : '0';
+  const sliderVal = dur > 0 ? String(Math.round((pos / dur) * 1000)) : '0';
+  el.seekSlider.value = sliderVal;
   if (el.seekFill) el.seekFill.style.width = `${pct.toFixed(2)}%`;
   if (spotFill) spotFill.style.width = `${pct.toFixed(2)}%`;
-  if (spotTime) spotTime.textContent = `${curText} / ${totText}`;
+  if (spotSlider) spotSlider.value = sliderVal;
+  if (spotElapsed) spotElapsed.textContent = curText;
+  if (spotDuration) spotDuration.textContent = `/ ${totText}`;
 }
 
 function renderQueueDock() {
@@ -433,6 +523,7 @@ function renderQueueDock() {
 
     html += `
       <div class="queue-item" data-queue-index="${idx}" draggable="true">
+        <span class="queue-idx num">${String(idx + 1).padStart(2, '0')}</span>
         <img src="${escapeHtml(track.thumbnail || '')}" alt="" loading="lazy" />
         <div class="queue-item-meta">
           <div class="queue-item-title">
@@ -441,7 +532,11 @@ function renderQueueDock() {
           </div>
           <div class="queue-item-sub">${escapeHtml(track.artist || '')}${track.durationMs ? ` · ${formatTime(track.durationMs)}` : ''}</div>
         </div>
-        <button class="queue-remove" data-remove-index="${idx}" type="button" title="Remove">×</button>
+        <button class="queue-remove" data-remove-index="${idx}" type="button" title="Remove" aria-label="Remove ${escapeHtml(track.title)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
     `;
   });
@@ -555,18 +650,29 @@ function listenerChipPalette(name, index) {
   for (let i = 0; i < name.length; i++) {
     hash = (hash * 31 + name.charCodeAt(i)) % 360;
   }
-  const hue = (hash + index * 72) % 360;
-  if (currentTheme() === 'light') {
+  const theme = currentTheme();
+  if (theme === 'cyclorama') {
+    const cycHues = [232, 332, 266, 244, 344];
+    const cycHue = cycHues[(hash + index) % cycHues.length];
     return {
-      bg: `hsl(${hue} 42% 91%)`,
-      fg: `hsl(${hue} 45% 24%)`,
-      badgeBg: `hsl(${hue} 38% 82%)`,
+      bg: `hsl(${cycHue} 44% 16%)`,
+      fg: `hsl(${cycHue} 88% 90%)`,
+      badgeBg: `hsl(${cycHue} 56% 27%)`,
+    };
+  }
+  const hues = [189, 174, 202, 160, 214];
+  const hue = hues[(hash + index) % hues.length];
+  if (theme === 'light') {
+    return {
+      bg: `hsl(${hue} 36% 90%)`,
+      fg: `hsl(${hue} 58% 20%)`,
+      badgeBg: `hsl(${hue} 38% 80%)`,
     };
   }
   return {
-    bg: `hsl(${hue} 24% 21%)`,
-    fg: `hsl(${hue} 45% 86%)`,
-    badgeBg: `hsl(${hue} 30% 28%)`,
+    bg: `hsl(${hue} 42% 13%)`,
+    fg: `hsl(${hue} 68% 84%)`,
+    badgeBg: `hsl(${hue} 52% 20%)`,
   };
 }
 
@@ -578,122 +684,111 @@ function renderHomeSpotlight() {
   const player = activePlayer();
   const track = player?.current ?? null;
   const connectedVc = guild?.voiceChannels?.find((vc) => vc.id === guild.connectedChannelId) ?? null;
-  const occupiedVc = guild?.voiceChannels?.find((vc) => vc.members.length > 0) ?? null;
-  const targetVc = connectedVc ?? occupiedVc ?? guild?.voiceChannels?.[0] ?? null;
 
   const isPlaying = player?.status === 'playing' && !player.isPaused;
   const isLoading = player?.status === 'loading';
   const statusLabel = isLoading
-    ? 'Buffering track'
+    ? 'Buffering stream'
     : isPlaying
-      ? 'Playing in Discord'
+      ? 'Active audio stream'
       : track
-        ? 'Paused'
-        : 'Ready to play';
+        ? 'Stream paused'
+        : 'Standby · awaiting track';
 
   const pos = track ? interpolatedPositionMs(player) : 0;
   const dur = track?.durationMs ?? 0;
   const pct = dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : 0;
-  const timeText = track ? `${formatTime(pos)} / ${dur ? formatTime(dur) : '--:--'}` : '0:00 / 0:00';
+  const sliderVal = dur > 0 ? String(Math.round((pos / dur) * 1000)) : '0';
+  const canSeek = Boolean(track && !track.isLive && dur);
+  const curText = track ? formatTime(pos) : '0:00';
+  const totText = track ? (dur ? formatTime(dur) : '--:--') : '0:00';
+  const volText = `${player?.volumePercent ?? Number(el.volumeSlider.value || 15)}%`;
+  const queueLen = String(player?.queue?.length ?? 0).padStart(2, '0');
+  const isLiked = Boolean(track?.id && state.likedIds.has(track.id));
+  const canLike = Boolean(track?.id && state.ytmAuth.authenticated);
 
-  const members = targetVc?.members ?? [];
-  const visibleMembers = members.slice(0, 3);
-  const extraCount = members.length > 3 ? members.length - 3 : 0;
-
-  const listenersHtml = visibleMembers.length
-    ? visibleMembers
-        .map((m, i) => {
-          const pal = listenerChipPalette(m.name || 'Listener', i);
-          const initial = (m.name || '?').trim().charAt(0).toUpperCase();
-          return `
-            <span class="listener-chip" style="background:${pal.bg};color:${pal.fg}">
-              <span class="listener-initial" style="background:${pal.badgeBg};color:${pal.fg}">${escapeHtml(initial)}</span>
-              <span>${escapeHtml(m.name)}</span>
-            </span>
-          `;
-        })
-        .join('') +
-      (extraCount > 0 ? `<span class="listener-empty num">+${extraCount} more</span>` : '')
-    : `<span class="listener-empty">${connectedVc ? 'Listening solo' : 'No listeners in channel'}</span>`;
-
-  const roomActionHtml = connectedVc
-    ? '<button class="btn-outline-sm" data-spotlight-action="stop" type="button">Leave</button>'
-    : targetVc
-      ? `<button class="btn-outline-sm" data-spotlight-join="${escapeHtml(targetVc.id)}" type="button">Join</button>`
-      : '';
-
-  const roomChannelTitle = connectedVc
-    ? connectedVc.name
-    : targetVc
-      ? targetVc.name
-      : 'No voice channel';
-  const roomStatusPill = connectedVc
-    ? '<span class="room-status-pill live">Connected</span>'
-    : '<span class="room-status-pill">Standby</span>';
+  const txBadgeHtml = connectedVc
+    ? `<span class="spotlight-tx-badge live">TX // ${escapeHtml(connectedVc.name)}</span>`
+    : `<span class="spotlight-tx-badge">${escapeHtml(guild?.name || 'Standby')}</span>`;
 
   container.innerHTML = `
-    <div class="spotlight-player">
-      <div class="spotlight-art">
-        ${
-          track?.thumbnail
-            ? `<img src="${escapeHtml(track.thumbnail)}" alt="" />`
-            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <circle cx="12" cy="12" r="8" />
-                <circle cx="12" cy="12" r="2" />
-              </svg>`
-        }
-      </div>
-      <div class="spotlight-body">
+    <div class="spotlight-art">
+      ${
+        track?.thumbnail
+          ? `<img src="${escapeHtml(track.thumbnail)}" alt="" />`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>`
+      }
+    </div>
+    <div class="spotlight-body">
+      <div class="spotlight-header-row">
         <div class="spotlight-status-row">
           <span class="${track && isPlaying ? 'live-dot' : 'idle-dot'}" aria-hidden="true"></span>
           <span>${escapeHtml(statusLabel)}</span>
         </div>
-        <div class="spotlight-title" title="${escapeHtml(track ? track.title : 'Nothing queued yet')}">
-          ${escapeHtml(track ? track.title : 'Nothing queued yet')}
+        ${txBadgeHtml}
+      </div>
+      <div class="spotlight-title" title="${escapeHtml(track ? track.title : 'Nothing queued yet')}">
+        ${escapeHtml(track ? track.title : 'Nothing queued yet')}
+      </div>
+      <div class="spotlight-artist">
+        ${escapeHtml(track ? track.artist || 'YouTube Music' : 'Pick a song below or search to start Discord radio')}
+      </div>
+      <div class="spotlight-telemetry">
+        <div class="telemetry-cell">
+          <span class="telemetry-key">Elapsed</span>
+          <span class="telemetry-val"><span id="spotlight-elapsed">${escapeHtml(curText)}</span> <span id="spotlight-duration" class="telemetry-sub">/ ${escapeHtml(totText)}</span></span>
         </div>
-        <div class="spotlight-artist">
-          ${escapeHtml(track ? track.artist || 'YouTube Music' : 'Pick a song below or search to start Discord radio')}
+        <div class="telemetry-cell">
+          <span class="telemetry-key">Output Gain</span>
+          <span class="telemetry-val">${escapeHtml(volText)}</span>
         </div>
-        ${
-          track
-            ? `
-          <div class="spotlight-progress-row">
+        <div class="telemetry-cell">
+          <span class="telemetry-key">Queued</span>
+          <span class="telemetry-val neutral">${escapeHtml(queueLen)}</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-key">Autoplay</span>
+          <span class="telemetry-val ${player?.autoplay ? '' : 'neutral'}">${player?.autoplay ? 'ON' : 'OFF'}</span>
+        </div>
+      </div>
+      ${
+        track
+          ? `
+        <div class="spotlight-progress-row">
+          <div class="spotlight-seek-wrap">
             <div class="spotlight-track">
               <div id="spotlight-progress-fill" class="spotlight-fill" style="width:${pct.toFixed(2)}%"></div>
             </div>
-            <span id="spotlight-time" class="spotlight-time num">${escapeHtml(timeText)}</span>
+            <input
+              id="spotlight-seek-slider"
+              class="range-slider"
+              type="range"
+              min="0"
+              max="1000"
+              value="${sliderVal}"
+              aria-label="Seek track position in spotlight"
+              ${canSeek ? '' : 'disabled'}
+            />
           </div>
-          <div class="spotlight-controls">
-            <button class="btn-primary-sm" data-spotlight-action="toggle" type="button">${isPlaying ? 'Pause' : 'Play'}</button>
-            <button class="btn-outline-sm" data-spotlight-action="next" type="button">Skip</button>
-          </div>
-        `
-            : ''
-        }
-      </div>
-    </div>
-    <div class="spotlight-room">
-      <div class="room-head">
-        <div style="min-width:0">
-          <div class="room-channel">${escapeHtml(roomChannelTitle)}</div>
-          <div class="room-guild">${escapeHtml(guild?.name || 'No Discord server selected')}</div>
         </div>
-        ${roomStatusPill}
-      </div>
-      <div class="room-foot">
-        <div class="listener-strip">${listenersHtml}</div>
-        ${roomActionHtml}
-      </div>
+        <div class="spotlight-controls">
+          <button class="btn-primary-sm" data-spotlight-action="toggle" type="button">${isPlaying ? 'Pause' : 'Play'}</button>
+          <button class="btn-outline-sm" data-spotlight-action="previous" type="button">Prev</button>
+          <button class="btn-outline-sm" data-spotlight-action="next" type="button">Skip</button>
+          <button class="btn-outline-sm ${isLiked ? 'liked' : ''}" data-spotlight-like="1" type="button" ${canLike ? '' : 'disabled'}>${isLiked ? 'Liked' : 'Like'}</button>
+        </div>
+      `
+          : ''
+      }
     </div>
   `;
 
   const subtitle = document.getElementById('home-room-subtitle');
   if (subtitle) {
-    subtitle.textContent = connectedVc
-      ? `Streaming to ${connectedVc.name}`
-      : guild
-        ? guild.name
-        : 'Select a Discord channel';
+    subtitle.textContent = guild?.name || 'Select a Discord server';
   }
 }
 
@@ -765,7 +860,7 @@ async function renderHomeView({ force = false } = {}) {
         <h1>Home</h1>
         <span id="home-room-subtitle" class="view-subtitle"></span>
       </div>
-      <section id="home-spotlight" class="home-spotlight" aria-label="Listening room"></section>
+      <section id="home-spotlight" class="home-spotlight" aria-label="Now playing"></section>
     ` +
     state.home.shelves
       .map((shelf) => {
@@ -997,7 +1092,7 @@ async function joinVoiceChannel(voiceChannelId) {
     });
     setPlayerSnapshot(guildId, data.player);
     toast('Joined voice channel');
-    el.sidebar.classList.remove('open');
+    el.sidebar?.classList.remove('open');
   } catch (error) {
     toast(error.message, { error: true });
   }
@@ -1104,8 +1199,50 @@ el.guildSelect.addEventListener('change', () => {
   highlightPlayingRows();
 });
 
-el.themeToggleBtn?.addEventListener('click', () => {
-  applyTheme(currentTheme() === 'light' ? 'dark' : 'light');
+el.sidebarListeners?.addEventListener('click', (event) => {
+  const joinBtn = event.target.closest('[data-sidebar-join]');
+  if (joinBtn) {
+    void joinVoiceChannel(joinBtn.dataset.sidebarJoin);
+  }
+});
+
+el.themeToggleBtn?.addEventListener('click', (event) => {
+  event.stopPropagation();
+  const isOpen = !el.themeMenu?.classList.contains('hidden');
+  setThemeMenuOpen(!isOpen);
+  if (!isOpen) {
+    const activeOpt = el.themeMenu?.querySelector('.theme-option.active');
+    activeOpt?.focus();
+  }
+});
+
+el.themeMenu?.addEventListener('click', (event) => {
+  const option = event.target.closest('[data-theme-choice]');
+  if (!option) return;
+  applyTheme(option.dataset.themeChoice);
+  setThemeMenuOpen(false);
+  el.themeToggleBtn?.focus();
+});
+
+el.themeMenu?.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const options = [...el.themeMenu.querySelectorAll('[data-theme-choice]')];
+  if (!options.length) return;
+  event.preventDefault();
+  const currentIdx = options.indexOf(document.activeElement);
+  const delta = event.key === 'ArrowDown' ? 1 : -1;
+  const nextIdx =
+    currentIdx === -1
+      ? 0
+      : (currentIdx + delta + options.length) % options.length;
+  options[nextIdx].focus();
+});
+
+document.addEventListener('click', (event) => {
+  if (!el.themeMenu || el.themeMenu.classList.contains('hidden')) return;
+  if (el.themeControl && !el.themeControl.contains(event.target)) {
+    setThemeMenuOpen(false);
+  }
 });
 
 el.voiceChannels.addEventListener('click', (event) => {
@@ -1120,7 +1257,7 @@ el.disconnectBtn.addEventListener('click', () => {
 
 for (const btn of document.querySelectorAll('[data-view]')) {
   btn.addEventListener('click', () => {
-    el.sidebar.classList.remove('open');
+    el.sidebar?.classList.remove('open');
     void openView(btn.dataset.view);
   });
 }
@@ -1159,9 +1296,9 @@ el.mainContent.addEventListener('click', (event) => {
     return;
   }
 
-  const spotlightJoinBtn = event.target.closest('[data-spotlight-join]');
-  if (spotlightJoinBtn) {
-    void joinVoiceChannel(spotlightJoinBtn.dataset.spotlightJoin);
+  const spotlightLikeBtn = event.target.closest('[data-spotlight-like]');
+  if (spotlightLikeBtn) {
+    void toggleCurrentTrackLike();
     return;
   }
 
@@ -1325,7 +1462,7 @@ el.playPauseBtn.addEventListener('click', () => void sendControl('toggle'));
 el.nextBtn.addEventListener('click', () => void sendControl('next'));
 el.prevBtn.addEventListener('click', () => void sendControl('previous'));
 
-el.likeBtn.addEventListener('click', async () => {
+async function toggleCurrentTrackLike() {
   const track = activePlayer()?.current;
   if (!track?.id) return;
   const alreadyLiked = state.likedIds.has(track.id);
@@ -1343,20 +1480,53 @@ el.likeBtn.addEventListener('click', async () => {
       toast('Liked on YouTube Music');
     }
     renderTransport();
+    renderHomeSpotlight();
   } catch (error) {
     toast(error.message, { error: true });
+  }
+}
+
+el.likeBtn.addEventListener('click', () => {
+  void toggleCurrentTrackLike();
+});
+
+function syncSeekPreview(sliderValue) {
+  state.seeking = true;
+  const dur = activePlayer()?.current?.durationMs ?? 0;
+  if (dur > 0) {
+    const ratio = Number(sliderValue) / 1000;
+    const targetMs = ratio * dur;
+    const pct = `${(ratio * 100).toFixed(2)}%`;
+    const curText = formatTime(targetMs);
+    el.timeCurrent.textContent = curText;
+    if (el.seekFill) el.seekFill.style.width = pct;
+    el.seekSlider.value = sliderValue;
+    const spotFill = document.getElementById('spotlight-progress-fill');
+    const spotElapsed = document.getElementById('spotlight-elapsed');
+    const spotSlider = document.getElementById('spotlight-seek-slider');
+    if (spotFill) spotFill.style.width = pct;
+    if (spotElapsed) spotElapsed.textContent = curText;
+    if (spotSlider) spotSlider.value = sliderValue;
+  }
+}
+
+el.mainContent.addEventListener('input', (event) => {
+  if (event.target.id !== 'spotlight-seek-slider') return;
+  syncSeekPreview(event.target.value);
+});
+
+el.mainContent.addEventListener('change', (event) => {
+  if (event.target.id !== 'spotlight-seek-slider') return;
+  const dur = activePlayer()?.current?.durationMs ?? 0;
+  state.seeking = false;
+  if (dur > 0) {
+    const targetMs = Math.round((Number(event.target.value) / 1000) * dur);
+    void sendControl('seek', targetMs);
   }
 });
 
 el.seekSlider.addEventListener('input', () => {
-  state.seeking = true;
-  const dur = activePlayer()?.current?.durationMs ?? 0;
-  if (dur > 0) {
-    const ratio = Number(el.seekSlider.value) / 1000;
-    const targetMs = ratio * dur;
-    el.timeCurrent.textContent = formatTime(targetMs);
-    if (el.seekFill) el.seekFill.style.width = `${(ratio * 100).toFixed(2)}%`;
-  }
+  syncSeekPreview(el.seekSlider.value);
 });
 
 el.seekSlider.addEventListener('change', () => {
@@ -1397,22 +1567,32 @@ el.muteBtn.addEventListener('click', () => {
 });
 
 /* Mobile drawers */
-el.mobileVoiceBtn.addEventListener('click', () => {
-  el.sidebar.classList.toggle('open');
+el.mobileVoiceBtn?.addEventListener('click', () => {
+  el.sidebar?.classList.toggle('open');
   el.queueDock.classList.remove('open');
 });
 
-el.mobileQueueBtn.addEventListener('click', () => {
+el.mobileQueueBtn?.addEventListener('click', () => {
   el.queueDock.classList.toggle('open');
-  el.sidebar.classList.remove('open');
+  el.sidebar?.classList.remove('open');
 });
 
-el.closeQueueBtn.addEventListener('click', () => {
+el.closeQueueBtn?.addEventListener('click', () => {
   el.queueDock.classList.remove('open');
 });
 
 /* Keyboard shortcuts */
 document.addEventListener('keydown', (event) => {
+  if (
+    event.key === 'Escape' &&
+    el.themeMenu &&
+    !el.themeMenu.classList.contains('hidden')
+  ) {
+    setThemeMenuOpen(false);
+    el.themeToggleBtn?.focus();
+    return;
+  }
+
   const tag = event.target?.tagName;
   const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 

@@ -1,0 +1,1214 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T05:48:00.000Z",
+  "title": "Design System: Discord Music Remote",
+  "extensions": {
+    "colorMeta": {
+      "abyssal-ground": {
+        "role": "neutral",
+        "displayName": "Abyssal Ground",
+        "canonical": "#050b12",
+        "tonalRamp": [
+          "oklch(15% 0.018 242)",
+          "oklch(24% 0.028 242)",
+          "oklch(36% 0.032 242)",
+          "oklch(48% 0.032 242)",
+          "oklch(62% 0.028 242)",
+          "oklch(75% 0.022 242)",
+          "oklch(86% 0.014 242)",
+          "oklch(95% 0.007 242)"
+        ]
+      },
+      "pelagic-surface": {
+        "role": "neutral",
+        "displayName": "Pelagic Surface",
+        "canonical": "#08131f",
+        "tonalRamp": [
+          "oklch(17% 0.024 242)",
+          "oklch(26% 0.032 242)",
+          "oklch(38% 0.036 242)",
+          "oklch(50% 0.036 242)",
+          "oklch(63% 0.030 242)",
+          "oklch(76% 0.022 242)",
+          "oklch(87% 0.014 242)",
+          "oklch(95% 0.006 242)"
+        ]
+      },
+      "bathyal-raised": {
+        "role": "neutral",
+        "displayName": "Bathyal Raised",
+        "canonical": "#0d1d2e",
+        "tonalRamp": [
+          "oklch(20% 0.032 242)",
+          "oklch(30% 0.042 242)",
+          "oklch(42% 0.046 242)",
+          "oklch(54% 0.044 242)",
+          "oklch(66% 0.036 242)",
+          "oklch(78% 0.026 242)",
+          "oklch(88% 0.016 242)",
+          "oklch(95% 0.007 242)"
+        ]
+      },
+      "bathyal-raised-hover": {
+        "role": "neutral",
+        "displayName": "Bathyal Raised Hover",
+        "canonical": "#12273d",
+        "tonalRamp": [
+          "oklch(24% 0.038 242)",
+          "oklch(34% 0.048 242)",
+          "oklch(46% 0.052 242)",
+          "oklch(58% 0.048 242)",
+          "oklch(70% 0.038 242)",
+          "oklch(80% 0.028 242)",
+          "oklch(89% 0.016 242)",
+          "oklch(96% 0.007 242)"
+        ]
+      },
+      "steel-border": {
+        "role": "neutral",
+        "displayName": "Steel Border",
+        "canonical": "#162c40",
+        "tonalRamp": [
+          "oklch(22% 0.036 240)",
+          "oklch(32% 0.048 240)",
+          "oklch(44% 0.052 240)",
+          "oklch(56% 0.048 240)",
+          "oklch(68% 0.038 240)",
+          "oklch(79% 0.028 240)",
+          "oklch(88% 0.016 240)",
+          "oklch(95% 0.008 240)"
+        ]
+      },
+      "steel-border-strong": {
+        "role": "neutral",
+        "displayName": "Steel Border Strong",
+        "canonical": "#254863",
+        "tonalRamp": [
+          "oklch(20% 0.038 238)",
+          "oklch(31% 0.052 238)",
+          "oklch(43% 0.060 238)",
+          "oklch(56% 0.058 238)",
+          "oklch(68% 0.048 238)",
+          "oklch(79% 0.034 238)",
+          "oklch(89% 0.020 238)",
+          "oklch(95% 0.009 238)"
+        ]
+      },
+      "hairline-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#122436",
+        "tonalRamp": [
+          "oklch(19% 0.030 242)",
+          "oklch(29% 0.040 242)",
+          "oklch(41% 0.044 242)",
+          "oklch(53% 0.042 242)",
+          "oklch(65% 0.034 242)",
+          "oklch(77% 0.024 242)",
+          "oklch(88% 0.014 242)",
+          "oklch(95% 0.006 242)"
+        ]
+      },
+      "spine-line": {
+        "role": "neutral",
+        "displayName": "Signal Spine Bus",
+        "canonical": "#1b364d",
+        "tonalRamp": [
+          "oklch(20% 0.034 240)",
+          "oklch(31% 0.046 240)",
+          "oklch(43% 0.054 240)",
+          "oklch(55% 0.050 240)",
+          "oklch(67% 0.042 240)",
+          "oklch(79% 0.030 240)",
+          "oklch(88% 0.018 240)",
+          "oklch(95% 0.008 240)"
+        ]
+      },
+      "ice-mist-ink": {
+        "role": "neutral",
+        "displayName": "Ice Mist Ink",
+        "canonical": "#e6f1f7",
+        "tonalRamp": [
+          "oklch(16% 0.016 230)",
+          "oklch(28% 0.022 230)",
+          "oklch(40% 0.024 230)",
+          "oklch(54% 0.024 230)",
+          "oklch(68% 0.022 230)",
+          "oklch(80% 0.018 230)",
+          "oklch(90% 0.014 230)",
+          "oklch(96% 0.010 230)"
+        ]
+      },
+      "slate-muted-ink": {
+        "role": "neutral",
+        "displayName": "Slate Muted Ink",
+        "canonical": "#93b0c4",
+        "tonalRamp": [
+          "oklch(18% 0.024 234)",
+          "oklch(30% 0.034 234)",
+          "oklch(43% 0.040 234)",
+          "oklch(56% 0.042 234)",
+          "oklch(69% 0.040 234)",
+          "oklch(79% 0.032 234)",
+          "oklch(88% 0.020 234)",
+          "oklch(95% 0.010 234)"
+        ]
+      },
+      "sonar-faint-ink": {
+        "role": "neutral",
+        "displayName": "Sonar Faint Ink",
+        "canonical": "#7494ab",
+        "tonalRamp": [
+          "oklch(18% 0.026 235)",
+          "oklch(30% 0.038 235)",
+          "oklch(43% 0.046 235)",
+          "oklch(56% 0.048 235)",
+          "oklch(66% 0.046 235)",
+          "oklch(77% 0.036 235)",
+          "oklch(87% 0.022 235)",
+          "oklch(95% 0.010 235)"
+        ]
+      },
+      "pelagic-cyan": {
+        "role": "primary",
+        "displayName": "Pelagic Cyan",
+        "canonical": "#4dc4d8",
+        "tonalRamp": [
+          "oklch(18% 0.032 208)",
+          "oklch(30% 0.056 208)",
+          "oklch(44% 0.078 208)",
+          "oklch(58% 0.094 208)",
+          "oklch(72% 0.102 208)",
+          "oklch(81% 0.088 208)",
+          "oklch(89% 0.054 208)",
+          "oklch(96% 0.022 208)"
+        ]
+      },
+      "pelagic-cyan-bright": {
+        "role": "primary",
+        "displayName": "Pelagic Cyan Bright",
+        "canonical": "#70d7e8",
+        "tonalRamp": [
+          "oklch(20% 0.034 206)",
+          "oklch(33% 0.058 206)",
+          "oklch(47% 0.080 206)",
+          "oklch(62% 0.096 206)",
+          "oklch(75% 0.100 206)",
+          "oklch(83% 0.086 206)",
+          "oklch(90% 0.052 206)",
+          "oklch(96% 0.020 206)"
+        ]
+      },
+      "abyssal-accent-ink": {
+        "role": "primary",
+        "displayName": "Abyssal Accent Ink",
+        "canonical": "#041019",
+        "tonalRamp": [
+          "oklch(15% 0.022 238)",
+          "oklch(25% 0.030 238)",
+          "oklch(37% 0.034 238)",
+          "oklch(50% 0.032 238)",
+          "oklch(63% 0.028 238)",
+          "oklch(76% 0.022 238)",
+          "oklch(87% 0.014 238)",
+          "oklch(95% 0.006 238)"
+        ]
+      },
+      "pelagic-wash": {
+        "role": "primary",
+        "displayName": "Pelagic Wash",
+        "canonical": "rgba(77, 196, 216, 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.030 208)",
+          "oklch(29% 0.050 208)",
+          "oklch(43% 0.072 208)",
+          "oklch(57% 0.088 208)",
+          "oklch(71% 0.096 208)",
+          "oklch(81% 0.078 208)",
+          "oklch(89% 0.048 208)",
+          "oklch(96% 0.018 208)"
+        ]
+      },
+      "pelagic-wash-strong": {
+        "role": "primary",
+        "displayName": "Pelagic Wash Strong",
+        "canonical": "rgba(77, 196, 216, 0.24)",
+        "tonalRamp": [
+          "oklch(19% 0.032 208)",
+          "oklch(31% 0.054 208)",
+          "oklch(45% 0.076 208)",
+          "oklch(59% 0.092 208)",
+          "oklch(73% 0.098 208)",
+          "oklch(82% 0.082 208)",
+          "oklch(90% 0.050 208)",
+          "oklch(96% 0.020 208)"
+        ]
+      },
+      "signal-emerald": {
+        "role": "secondary",
+        "displayName": "Signal Emerald",
+        "canonical": "#3ecf8e",
+        "tonalRamp": [
+          "oklch(18% 0.042 158)",
+          "oklch(31% 0.076 158)",
+          "oklch(45% 0.112 158)",
+          "oklch(60% 0.138 158)",
+          "oklch(75% 0.146 158)",
+          "oklch(83% 0.118 158)",
+          "oklch(90% 0.070 158)",
+          "oklch(96% 0.026 158)"
+        ]
+      },
+      "signal-emerald-ink": {
+        "role": "secondary",
+        "displayName": "Signal Emerald Ink",
+        "canonical": "#6ee7b0",
+        "tonalRamp": [
+          "oklch(19% 0.040 156)",
+          "oklch(32% 0.072 156)",
+          "oklch(46% 0.104 156)",
+          "oklch(61% 0.128 156)",
+          "oklch(76% 0.132 156)",
+          "oklch(84% 0.116 156)",
+          "oklch(91% 0.068 156)",
+          "oklch(96% 0.024 156)"
+        ]
+      },
+      "signal-emerald-soft": {
+        "role": "secondary",
+        "displayName": "Signal Emerald Soft",
+        "canonical": "rgba(62, 207, 142, 0.14)",
+        "tonalRamp": [
+          "oklch(18% 0.038 158)",
+          "oklch(30% 0.070 158)",
+          "oklch(44% 0.102 158)",
+          "oklch(59% 0.128 158)",
+          "oklch(74% 0.134 158)",
+          "oklch(83% 0.106 158)",
+          "oklch(90% 0.062 158)",
+          "oklch(96% 0.022 158)"
+        ]
+      },
+      "coral-danger": {
+        "role": "secondary",
+        "displayName": "Coral Danger",
+        "canonical": "#f0717a",
+        "tonalRamp": [
+          "oklch(19% 0.048 16)",
+          "oklch(32% 0.092 16)",
+          "oklch(46% 0.132 16)",
+          "oklch(60% 0.156 16)",
+          "oklch(70% 0.154 16)",
+          "oklch(81% 0.114 16)",
+          "oklch(89% 0.064 16)",
+          "oklch(96% 0.024 16)"
+        ]
+      },
+      "coral-danger-soft": {
+        "role": "secondary",
+        "displayName": "Coral Danger Soft",
+        "canonical": "rgba(240, 113, 122, 0.15)",
+        "tonalRamp": [
+          "oklch(19% 0.044 16)",
+          "oklch(31% 0.084 16)",
+          "oklch(45% 0.120 16)",
+          "oklch(58% 0.144 16)",
+          "oklch(69% 0.142 16)",
+          "oklch(80% 0.104 16)",
+          "oklch(89% 0.058 16)",
+          "oklch(96% 0.022 16)"
+        ]
+      },
+      "amber-warning-ink": {
+        "role": "secondary",
+        "displayName": "Amber Warning Ink",
+        "canonical": "#f0c46c",
+        "tonalRamp": [
+          "oklch(20% 0.036 80)",
+          "oklch(33% 0.068 80)",
+          "oklch(48% 0.098 80)",
+          "oklch(62% 0.118 80)",
+          "oklch(75% 0.124 80)",
+          "oklch(83% 0.112 80)",
+          "oklch(90% 0.072 80)",
+          "oklch(96% 0.026 80)"
+        ]
+      },
+      "amber-warning-bg": {
+        "role": "secondary",
+        "displayName": "Amber Warning Wash",
+        "canonical": "rgba(229, 178, 84, 0.12)",
+        "tonalRamp": [
+          "oklch(20% 0.034 80)",
+          "oklch(32% 0.064 80)",
+          "oklch(46% 0.094 80)",
+          "oklch(60% 0.114 80)",
+          "oklch(74% 0.118 80)",
+          "oklch(82% 0.104 80)",
+          "oklch(90% 0.066 80)",
+          "oklch(96% 0.024 80)"
+        ]
+      },
+      "blueprint-ground": {
+        "role": "neutral",
+        "displayName": "Blueprint Ground",
+        "canonical": "#eaf1f6",
+        "tonalRamp": [
+          "oklch(17% 0.014 234)",
+          "oklch(29% 0.020 234)",
+          "oklch(42% 0.022 234)",
+          "oklch(56% 0.022 234)",
+          "oklch(70% 0.018 234)",
+          "oklch(82% 0.014 234)",
+          "oklch(91% 0.011 234)",
+          "oklch(96% 0.008 234)"
+        ]
+      },
+      "blueprint-surface": {
+        "role": "neutral",
+        "displayName": "Blueprint Surface",
+        "canonical": "#f5f9fc",
+        "tonalRamp": [
+          "oklch(18% 0.012 232)",
+          "oklch(30% 0.016 232)",
+          "oklch(44% 0.018 232)",
+          "oklch(58% 0.018 232)",
+          "oklch(72% 0.016 232)",
+          "oklch(84% 0.012 232)",
+          "oklch(92% 0.009 232)",
+          "oklch(98% 0.006 232)"
+        ]
+      },
+      "blueprint-raised": {
+        "role": "neutral",
+        "displayName": "Blueprint Raised",
+        "canonical": "#e1ecf3",
+        "tonalRamp": [
+          "oklch(17% 0.016 234)",
+          "oklch(29% 0.022 234)",
+          "oklch(42% 0.026 234)",
+          "oklch(56% 0.026 234)",
+          "oklch(70% 0.022 234)",
+          "oklch(82% 0.018 234)",
+          "oklch(90% 0.015 234)",
+          "oklch(96% 0.008 234)"
+        ]
+      },
+      "blueprint-raised-hover": {
+        "role": "neutral",
+        "displayName": "Blueprint Raised Hover",
+        "canonical": "#d3e2ec",
+        "tonalRamp": [
+          "oklch(17% 0.018 234)",
+          "oklch(29% 0.024 234)",
+          "oklch(42% 0.028 234)",
+          "oklch(56% 0.028 234)",
+          "oklch(70% 0.024 234)",
+          "oklch(82% 0.020 234)",
+          "oklch(89% 0.018 234)",
+          "oklch(96% 0.008 234)"
+        ]
+      },
+      "blueprint-border": {
+        "role": "neutral",
+        "displayName": "Blueprint Border",
+        "canonical": "#bed1de",
+        "tonalRamp": [
+          "oklch(18% 0.020 234)",
+          "oklch(30% 0.028 234)",
+          "oklch(43% 0.032 234)",
+          "oklch(57% 0.034 234)",
+          "oklch(71% 0.032 234)",
+          "oklch(84% 0.026 234)",
+          "oklch(91% 0.018 234)",
+          "oklch(96% 0.009 234)"
+        ]
+      },
+      "blueprint-border-strong": {
+        "role": "neutral",
+        "displayName": "Blueprint Border Strong",
+        "canonical": "#8ba8bc",
+        "tonalRamp": [
+          "oklch(18% 0.022 234)",
+          "oklch(30% 0.032 234)",
+          "oklch(43% 0.038 234)",
+          "oklch(56% 0.040 234)",
+          "oklch(71% 0.036 234)",
+          "oklch(81% 0.028 234)",
+          "oklch(89% 0.018 234)",
+          "oklch(95% 0.009 234)"
+        ]
+      },
+      "blueprint-rule": {
+        "role": "neutral",
+        "displayName": "Blueprint Rule",
+        "canonical": "#d4e2ec",
+        "tonalRamp": [
+          "oklch(17% 0.016 234)",
+          "oklch(29% 0.024 234)",
+          "oklch(42% 0.028 234)",
+          "oklch(56% 0.028 234)",
+          "oklch(70% 0.026 234)",
+          "oklch(82% 0.022 234)",
+          "oklch(90% 0.018 234)",
+          "oklch(96% 0.009 234)"
+        ]
+      },
+      "blueprint-spine": {
+        "role": "neutral",
+        "displayName": "Blueprint Signal Spine Bus",
+        "canonical": "#aac1d1",
+        "tonalRamp": [
+          "oklch(18% 0.020 234)",
+          "oklch(30% 0.028 234)",
+          "oklch(43% 0.034 234)",
+          "oklch(57% 0.036 234)",
+          "oklch(71% 0.034 234)",
+          "oklch(79% 0.030 234)",
+          "oklch(89% 0.018 234)",
+          "oklch(95% 0.008 234)"
+        ]
+      },
+      "blueprint-ink": {
+        "role": "neutral",
+        "displayName": "Blueprint Ink",
+        "canonical": "#071926",
+        "tonalRamp": [
+          "oklch(20% 0.028 238)",
+          "oklch(31% 0.038 238)",
+          "oklch(43% 0.042 238)",
+          "oklch(56% 0.040 238)",
+          "oklch(68% 0.034 238)",
+          "oklch(79% 0.024 238)",
+          "oklch(89% 0.014 238)",
+          "oklch(95% 0.007 238)"
+        ]
+      },
+      "blueprint-muted-ink": {
+        "role": "neutral",
+        "displayName": "Blueprint Muted Ink",
+        "canonical": "#2f4d61",
+        "tonalRamp": [
+          "oklch(20% 0.030 236)",
+          "oklch(32% 0.042 236)",
+          "oklch(40% 0.046 236)",
+          "oklch(54% 0.044 236)",
+          "oklch(67% 0.036 236)",
+          "oklch(78% 0.026 236)",
+          "oklch(88% 0.016 236)",
+          "oklch(95% 0.008 236)"
+        ]
+      },
+      "blueprint-faint-ink": {
+        "role": "neutral",
+        "displayName": "Blueprint Faint Ink",
+        "canonical": "#46657a",
+        "tonalRamp": [
+          "oklch(19% 0.028 236)",
+          "oklch(31% 0.038 236)",
+          "oklch(44% 0.044 236)",
+          "oklch(50% 0.044 236)",
+          "oklch(64% 0.038 236)",
+          "oklch(77% 0.028 236)",
+          "oklch(87% 0.016 236)",
+          "oklch(95% 0.008 236)"
+        ]
+      },
+      "ocean-teal": {
+        "role": "primary",
+        "displayName": "Ocean Teal",
+        "canonical": "#0b7388",
+        "tonalRamp": [
+          "oklch(19% 0.036 212)",
+          "oklch(32% 0.064 212)",
+          "oklch(46% 0.086 212)",
+          "oklch(51% 0.088 212)",
+          "oklch(65% 0.082 212)",
+          "oklch(78% 0.064 212)",
+          "oklch(88% 0.038 212)",
+          "oklch(95% 0.016 212)"
+        ]
+      },
+      "ocean-teal-bright": {
+        "role": "primary",
+        "displayName": "Ocean Teal Deep",
+        "canonical": "#085c6e",
+        "tonalRamp": [
+          "oklch(18% 0.034 214)",
+          "oklch(30% 0.060 214)",
+          "oklch(43% 0.076 214)",
+          "oklch(55% 0.078 214)",
+          "oklch(68% 0.070 214)",
+          "oklch(79% 0.054 214)",
+          "oklch(88% 0.034 214)",
+          "oklch(95% 0.014 214)"
+        ]
+      },
+      "ocean-teal-ink": {
+        "role": "primary",
+        "displayName": "Ocean Teal Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(16% 0.004 220)",
+          "oklch(28% 0.004 220)",
+          "oklch(42% 0.004 220)",
+          "oklch(56% 0.004 220)",
+          "oklch(70% 0.004 220)",
+          "oklch(82% 0.003 220)",
+          "oklch(92% 0.002 220)",
+          "oklch(99% 0.001 220)"
+        ]
+      },
+      "kelp-signal": {
+        "role": "secondary",
+        "displayName": "Kelp Signal",
+        "canonical": "#127a52",
+        "tonalRamp": [
+          "oklch(19% 0.040 160)",
+          "oklch(32% 0.072 160)",
+          "oklch(46% 0.098 160)",
+          "oklch(51% 0.102 160)",
+          "oklch(65% 0.096 160)",
+          "oklch(78% 0.074 160)",
+          "oklch(88% 0.044 160)",
+          "oklch(95% 0.018 160)"
+        ]
+      },
+      "kelp-signal-ink": {
+        "role": "secondary",
+        "displayName": "Kelp Signal Ink",
+        "canonical": "#0c593b",
+        "tonalRamp": [
+          "oklch(18% 0.036 160)",
+          "oklch(30% 0.064 160)",
+          "oklch(40% 0.082 160)",
+          "oklch(53% 0.086 160)",
+          "oklch(66% 0.078 160)",
+          "oklch(78% 0.060 160)",
+          "oklch(88% 0.036 160)",
+          "oklch(95% 0.014 160)"
+        ]
+      },
+      "crimson-danger": {
+        "role": "secondary",
+        "displayName": "Crimson Danger",
+        "canonical": "#b42b38",
+        "tonalRamp": [
+          "oklch(19% 0.056 18)",
+          "oklch(32% 0.104 18)",
+          "oklch(46% 0.148 18)",
+          "oklch(52% 0.158 18)",
+          "oklch(66% 0.142 18)",
+          "oklch(78% 0.104 18)",
+          "oklch(88% 0.060 18)",
+          "oklch(95% 0.022 18)"
+        ]
+      },
+      "ochre-warning-ink": {
+        "role": "secondary",
+        "displayName": "Ochre Warning Ink",
+        "canonical": "#7d4706",
+        "tonalRamp": [
+          "oklch(19% 0.042 64)",
+          "oklch(32% 0.076 64)",
+          "oklch(44% 0.104 64)",
+          "oklch(57% 0.114 64)",
+          "oklch(70% 0.106 64)",
+          "oklch(81% 0.082 64)",
+          "oklch(89% 0.048 64)",
+          "oklch(95% 0.020 64)"
+        ]
+      },
+      "cyclorama-ground": {
+        "role": "neutral",
+        "displayName": "Cyclorama Blackout Ground",
+        "canonical": "#06060b",
+        "tonalRamp": [
+          "oklch(13% 0.012 276)",
+          "oklch(22% 0.018 276)",
+          "oklch(34% 0.022 276)",
+          "oklch(48% 0.022 276)",
+          "oklch(62% 0.018 276)",
+          "oklch(76% 0.014 276)",
+          "oklch(87% 0.010 276)",
+          "oklch(95% 0.005 276)"
+        ]
+      },
+      "cyclorama-stage": {
+        "role": "neutral",
+        "displayName": "Cyclorama Stage Void",
+        "canonical": "#08080f",
+        "tonalRamp": [
+          "oklch(14% 0.016 276)",
+          "oklch(24% 0.024 276)",
+          "oklch(36% 0.026 276)",
+          "oklch(50% 0.024 276)",
+          "oklch(64% 0.020 276)",
+          "oklch(77% 0.014 276)",
+          "oklch(88% 0.010 276)",
+          "oklch(95% 0.005 276)"
+        ]
+      },
+      "cyclorama-surface": {
+        "role": "neutral",
+        "displayName": "Cyclorama Obsidian Surface",
+        "canonical": "#0c0d16",
+        "tonalRamp": [
+          "oklch(16% 0.018 276)",
+          "oklch(26% 0.026 276)",
+          "oklch(38% 0.028 276)",
+          "oklch(52% 0.026 276)",
+          "oklch(65% 0.022 276)",
+          "oklch(78% 0.016 276)",
+          "oklch(88% 0.010 276)",
+          "oklch(96% 0.005 276)"
+        ]
+      },
+      "cyclorama-raised": {
+        "role": "neutral",
+        "displayName": "Cyclorama Raised Panel",
+        "canonical": "#131524",
+        "tonalRamp": [
+          "oklch(20% 0.026 276)",
+          "oklch(30% 0.036 276)",
+          "oklch(42% 0.038 276)",
+          "oklch(55% 0.034 276)",
+          "oklch(68% 0.028 276)",
+          "oklch(79% 0.020 276)",
+          "oklch(89% 0.012 276)",
+          "oklch(96% 0.006 276)"
+        ]
+      },
+      "cyclorama-raised-hover": {
+        "role": "neutral",
+        "displayName": "Cyclorama Raised Hover",
+        "canonical": "#1b1e33",
+        "tonalRamp": [
+          "oklch(24% 0.034 276)",
+          "oklch(34% 0.046 276)",
+          "oklch(46% 0.048 276)",
+          "oklch(58% 0.042 276)",
+          "oklch(70% 0.034 276)",
+          "oklch(81% 0.024 276)",
+          "oklch(90% 0.014 276)",
+          "oklch(96% 0.007 276)"
+        ]
+      },
+      "cyclorama-border": {
+        "role": "neutral",
+        "displayName": "Cyclorama Dark-Slate Border",
+        "canonical": "#1d1f30",
+        "tonalRamp": [
+          "oklch(24% 0.028 276)",
+          "oklch(34% 0.038 276)",
+          "oklch(46% 0.040 276)",
+          "oklch(58% 0.036 276)",
+          "oklch(70% 0.028 276)",
+          "oklch(81% 0.020 276)",
+          "oklch(90% 0.012 276)",
+          "oklch(96% 0.006 276)"
+        ]
+      },
+      "cyclorama-border-strong": {
+        "role": "neutral",
+        "displayName": "Cyclorama Hairline Strong",
+        "canonical": "rgba(255, 255, 255, 0.14)",
+        "tonalRamp": [
+          "oklch(22% 0.014 276)",
+          "oklch(32% 0.016 276)",
+          "oklch(44% 0.016 276)",
+          "oklch(56% 0.014 276)",
+          "oklch(68% 0.012 276)",
+          "oklch(80% 0.008 276)",
+          "oklch(90% 0.005 276)",
+          "oklch(96% 0.002 276)"
+        ]
+      },
+      "cyclorama-rule": {
+        "role": "neutral",
+        "displayName": "Cyclorama Subtle Rule",
+        "canonical": "#161826",
+        "tonalRamp": [
+          "oklch(21% 0.024 276)",
+          "oklch(31% 0.032 276)",
+          "oklch(43% 0.034 276)",
+          "oklch(55% 0.030 276)",
+          "oklch(68% 0.024 276)",
+          "oklch(79% 0.016 276)",
+          "oklch(89% 0.010 276)",
+          "oklch(96% 0.005 276)"
+        ]
+      },
+      "cyclorama-spine": {
+        "role": "neutral",
+        "displayName": "Cyclorama Spine Line",
+        "canonical": "#23263b",
+        "tonalRamp": [
+          "oklch(27% 0.034 276)",
+          "oklch(37% 0.044 276)",
+          "oklch(49% 0.046 276)",
+          "oklch(61% 0.040 276)",
+          "oklch(73% 0.032 276)",
+          "oklch(83% 0.022 276)",
+          "oklch(91% 0.012 276)",
+          "oklch(96% 0.006 276)"
+        ]
+      },
+      "cyclorama-ink": {
+        "role": "neutral",
+        "displayName": "Stage White Ink",
+        "canonical": "#f5f6fa",
+        "tonalRamp": [
+          "oklch(16% 0.008 276)",
+          "oklch(28% 0.010 276)",
+          "oklch(42% 0.010 276)",
+          "oklch(56% 0.010 276)",
+          "oklch(70% 0.008 276)",
+          "oklch(82% 0.007 276)",
+          "oklch(91% 0.006 276)",
+          "oklch(97% 0.005 276)"
+        ]
+      },
+      "cyclorama-muted-ink": {
+        "role": "neutral",
+        "displayName": "Silver Lavender Muted Ink",
+        "canonical": "#9ca0b8",
+        "tonalRamp": [
+          "oklch(19% 0.018 276)",
+          "oklch(31% 0.026 276)",
+          "oklch(44% 0.030 276)",
+          "oklch(58% 0.032 276)",
+          "oklch(71% 0.028 276)",
+          "oklch(82% 0.022 276)",
+          "oklch(90% 0.014 276)",
+          "oklch(96% 0.007 276)"
+        ]
+      },
+      "cyclorama-faint-ink": {
+        "role": "neutral",
+        "displayName": "Silver Lavender Faint Ink",
+        "canonical": "#8489a6",
+        "tonalRamp": [
+          "oklch(19% 0.020 276)",
+          "oklch(31% 0.028 276)",
+          "oklch(44% 0.034 276)",
+          "oklch(58% 0.036 276)",
+          "oklch(63% 0.036 276)",
+          "oklch(76% 0.028 276)",
+          "oklch(88% 0.018 276)",
+          "oklch(96% 0.008 276)"
+        ]
+      },
+      "cyclorama-hero-muted": {
+        "role": "neutral",
+        "displayName": "Cyclorama Hero Metadata Ink",
+        "canonical": "#b7bad2",
+        "tonalRamp": [
+          "oklch(19% 0.018 276)",
+          "oklch(31% 0.026 276)",
+          "oklch(44% 0.032 276)",
+          "oklch(58% 0.034 276)",
+          "oklch(71% 0.030 276)",
+          "oklch(79% 0.026 276)",
+          "oklch(89% 0.016 276)",
+          "oklch(96% 0.007 276)"
+        ]
+      },
+      "cyclorama-cobalt": {
+        "role": "primary",
+        "displayName": "Cyclorama Electric Cobalt",
+        "canonical": "#2b47ff",
+        "tonalRamp": [
+          "oklch(20% 0.095 266)",
+          "oklch(33% 0.165 266)",
+          "oklch(47% 0.235 266)",
+          "oklch(52% 0.255 266)",
+          "oklch(64% 0.205 266)",
+          "oklch(76% 0.140 266)",
+          "oklch(87% 0.075 266)",
+          "oklch(95% 0.028 266)"
+        ]
+      },
+      "cyclorama-cobalt-ink": {
+        "role": "primary",
+        "displayName": "Cyclorama Cobalt Ink",
+        "canonical": "#7d92ff",
+        "tonalRamp": [
+          "oklch(20% 0.072 268)",
+          "oklch(34% 0.118 268)",
+          "oklch(48% 0.155 268)",
+          "oklch(62% 0.172 268)",
+          "oklch(70% 0.162 268)",
+          "oklch(80% 0.125 268)",
+          "oklch(89% 0.068 268)",
+          "oklch(96% 0.024 268)"
+        ]
+      },
+      "cyclorama-magenta": {
+        "role": "primary",
+        "displayName": "Cyclorama Magenta",
+        "canonical": "#c9498f",
+        "tonalRamp": [
+          "oklch(20% 0.082 346)",
+          "oklch(33% 0.132 346)",
+          "oklch(47% 0.168 346)",
+          "oklch(58% 0.178 346)",
+          "oklch(69% 0.156 346)",
+          "oklch(80% 0.112 346)",
+          "oklch(89% 0.062 346)",
+          "oklch(96% 0.022 346)"
+        ]
+      },
+      "cyclorama-rose": {
+        "role": "primary",
+        "displayName": "Cyclorama Rose Bloom",
+        "canonical": "#f06d9b",
+        "tonalRamp": [
+          "oklch(21% 0.074 352)",
+          "oklch(34% 0.118 352)",
+          "oklch(48% 0.148 352)",
+          "oklch(62% 0.162 352)",
+          "oklch(70% 0.156 352)",
+          "oklch(81% 0.114 352)",
+          "oklch(90% 0.062 352)",
+          "oklch(96% 0.022 352)"
+        ]
+      },
+      "cyclorama-rose-bright": {
+        "role": "primary",
+        "displayName": "Cyclorama Rose Bright",
+        "canonical": "#ff8ab4",
+        "tonalRamp": [
+          "oklch(22% 0.068 352)",
+          "oklch(35% 0.110 352)",
+          "oklch(49% 0.138 352)",
+          "oklch(63% 0.150 352)",
+          "oklch(75% 0.140 352)",
+          "oklch(83% 0.106 352)",
+          "oklch(91% 0.058 352)",
+          "oklch(96% 0.020 352)"
+        ]
+      },
+      "cyclorama-dawn-bloom": {
+        "role": "primary",
+        "displayName": "Cyclorama Warm Dawn Bloom",
+        "canonical": "#ffd2dc",
+        "tonalRamp": [
+          "oklch(22% 0.032 356)",
+          "oklch(36% 0.048 356)",
+          "oklch(50% 0.058 356)",
+          "oklch(64% 0.060 356)",
+          "oklch(77% 0.056 356)",
+          "oklch(88% 0.046 356)",
+          "oklch(92% 0.036 356)",
+          "oklch(97% 0.016 356)"
+        ]
+      },
+      "cyclorama-wash": {
+        "role": "primary",
+        "displayName": "Cyclorama Rose Wash",
+        "canonical": "rgba(201, 73, 143, 0.16)",
+        "tonalRamp": [
+          "oklch(19% 0.048 346)",
+          "oklch(31% 0.082 346)",
+          "oklch(45% 0.112 346)",
+          "oklch(59% 0.128 346)",
+          "oklch(71% 0.120 346)",
+          "oklch(81% 0.088 346)",
+          "oklch(90% 0.048 346)",
+          "oklch(96% 0.018 346)"
+        ]
+      },
+      "cyclorama-wash-strong": {
+        "role": "primary",
+        "displayName": "Cyclorama Cobalt Wash",
+        "canonical": "rgba(43, 71, 255, 0.24)",
+        "tonalRamp": [
+          "oklch(19% 0.068 266)",
+          "oklch(31% 0.116 266)",
+          "oklch(45% 0.160 266)",
+          "oklch(58% 0.180 266)",
+          "oklch(70% 0.150 266)",
+          "oklch(81% 0.104 266)",
+          "oklch(89% 0.056 266)",
+          "oklch(96% 0.020 266)"
+        ]
+      },
+      "cyclorama-danger": {
+        "role": "secondary",
+        "displayName": "Cyclorama Coral Danger",
+        "canonical": "#ff7a8a",
+        "tonalRamp": [
+          "oklch(19% 0.052 14)",
+          "oklch(32% 0.098 14)",
+          "oklch(46% 0.140 14)",
+          "oklch(60% 0.164 14)",
+          "oklch(73% 0.162 14)",
+          "oklch(82% 0.118 14)",
+          "oklch(90% 0.066 14)",
+          "oklch(96% 0.024 14)"
+        ]
+      },
+      "cyclorama-warning-ink": {
+        "role": "secondary",
+        "displayName": "Cyclorama Amber Warning",
+        "canonical": "#f5cc7a",
+        "tonalRamp": [
+          "oklch(20% 0.036 80)",
+          "oklch(33% 0.068 80)",
+          "oklch(48% 0.098 80)",
+          "oklch(62% 0.118 80)",
+          "oklch(76% 0.122 80)",
+          "oklch(85% 0.112 80)",
+          "oklch(91% 0.068 80)",
+          "oklch(96% 0.024 80)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Full-width center music hero track title (36px desktop / 26px mobile) and playlist hero h1 headings (28px)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Primary view headers (HOME, YOUR LIBRARY, LISTENING HISTORY, SEARCH RESULTS) and auth dialog heading (22px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Top command bar wordmark (17px) and active Discord voice-channel name inside sidebar listeners (16px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base body (14px), spotlight artist (14.5px), search/card/now-playing titles (13.5px), select/voice/toggle/queue titles (13px), and track artist/duration sublines (12.5px) with plaintext bidi support."
+      },
+      "label": {
+        "displayName": "Label & Telemetry",
+        "purpose": "Tracked uppercase JetBrains Mono headings and buttons (11px–12px), view subtitles and timecodes (11.5px), and 24px (20px mobile) tabular telemetry numerals."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-dark",
+        "value": "0 18px 42px rgba(2, 6, 11, 0.72)",
+        "purpose": "Fixed modal dialogs, theme switcher menu, floating toast cards, and mobile slide-over drawers in Deep Dive dark mode."
+      },
+      {
+        "name": "overlay-light",
+        "value": "0 16px 36px rgba(7, 25, 38, 0.14)",
+        "purpose": "Fixed modal dialogs, theme switcher menu, floating toast cards, and mobile slide-over drawers in Blueprint light mode."
+      },
+      {
+        "name": "overlay-cyclorama",
+        "value": "0 20px 48px rgba(3, 3, 8, 0.8)",
+        "purpose": "Fixed modal dialogs, theme switcher menu, floating toast cards, and mobile slide-over drawers in Seamless Cyclorama mode."
+      },
+      {
+        "name": "node-beacon",
+        "value": "0 0 0 3px rgba(77, 196, 216, 0.14)",
+        "purpose": "Active view and connected Discord voice-channel double-ring spine node halo in Deep Dive and Blueprint."
+      },
+      {
+        "name": "cyclorama-node-beacon",
+        "value": "0 0 0 3px rgba(240, 109, 155, 0.2)",
+        "purpose": "Active view and connected Discord voice-channel double-ring spine node halo in Seamless Cyclorama."
+      },
+      {
+        "name": "signal-beacon",
+        "value": "0 0 0 3px rgba(62, 207, 142, 0.14)",
+        "purpose": "Live audio stream status dot halo inside the full-width center music hero and 2px WS live indicator halo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Mobile drawer slide transitions, toggle switch thumb glide, theme caret rotation, and media artwork hover zoom."
+      },
+      {
+        "name": "duration-fast",
+        "value": "0.12s",
+        "purpose": "Track row, queue item, play key, and seek/range track hover height micro-transitions."
+      },
+      {
+        "name": "duration-ui",
+        "value": "0.16s",
+        "purpose": "Spine row, search input, card border, and switch track color transitions (0.14s on buttons and mood chips)."
+      },
+      {
+        "name": "duration-drawer",
+        "value": "0.22s",
+        "purpose": "Tablet queue dock and mobile sidebar slide-over drawer transitions."
+      },
+      {
+        "name": "duration-progress",
+        "value": "0.24s",
+        "purpose": "Linear progress fill sweep inside the full-width center music hero."
+      },
+      {
+        "name": "pulse-flat",
+        "value": "1.5s ease-in-out infinite",
+        "purpose": "Flat opacity pulse (0.55 to 0.90) for skeleton loading placeholders."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1120px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Full-Width Music Hero",
+      "kind": "custom",
+      "refersTo": "home-spotlight",
+      "description": "Full-width center hero with 148px artwork frame, 24px grid or cyclorama horizon wash, TX badge, 36px condensed title, 4 tabular telemetry cells, notched seek track, and inline transport actions.",
+      "html": "<section class=\"ds-home-spotlight\"><div class=\"ds-spotlight-art\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg></div><div class=\"ds-spotlight-body\"><div class=\"ds-spotlight-header-row\"><div class=\"ds-spotlight-status-row\"><span class=\"ds-live-dot\"></span><span>Active audio stream</span></div><span class=\"ds-spotlight-tx-badge live\">TX // main-deck-voice</span></div><div class=\"ds-spotlight-title\">Bathypelagic Resonance</div><div class=\"ds-spotlight-artist\">Nils Frahm &amp; Pelagic Ensemble</div><div class=\"ds-spotlight-telemetry\"><div class=\"ds-telemetry-cell\"><span class=\"ds-telemetry-key\">Elapsed</span><span class=\"ds-telemetry-val\">1:54 <span class=\"ds-telemetry-sub\">/ 4:24</span></span></div><div class=\"ds-telemetry-cell\"><span class=\"ds-telemetry-key\">Output Gain</span><span class=\"ds-telemetry-val\">28%</span></div><div class=\"ds-telemetry-cell\"><span class=\"ds-telemetry-key\">Queued</span><span class=\"ds-telemetry-val neutral\">04</span></div><div class=\"ds-telemetry-cell\"><span class=\"ds-telemetry-key\">Autoplay</span><span class=\"ds-telemetry-val\">ON</span></div></div><div class=\"ds-spotlight-track\"><div class=\"ds-spotlight-fill\"></div></div><div class=\"ds-spotlight-controls\"><button class=\"ds-hero-btn-primary\" type=\"button\">Pause</button><button class=\"ds-hero-btn-outline\" type=\"button\">Prev</button><button class=\"ds-hero-btn-outline\" type=\"button\">Skip</button><button class=\"ds-hero-btn-outline liked\" type=\"button\">Liked</button></div></div></section>",
+      "css": ".ds-home-spotlight { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 22px; padding: 22px 24px; border: 1px solid var(--border-strong, #254863); border-radius: var(--radius-pane, 0px); background-color: var(--surface, #08131f); background-image: radial-gradient(ellipse 80% 95% at 80% 18%, var(--accent-wash, rgba(77, 196, 216, 0.14)) 0%, transparent 68%), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0v24' fill='none' stroke='%234dc4d8' stroke-opacity='0.065' stroke-width='1'/%3E%3C/svg%3E\"); background-size: 100% 100%, 24px 24px; max-width: 780px; } .ds-spotlight-art { width: 148px; height: 148px; border-radius: var(--radius-media, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); display: grid; place-items: center; color: var(--faint, #7494ab); } .ds-spotlight-art svg { width: 38px; height: 38px; } .ds-spotlight-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ds-spotlight-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; } .ds-spotlight-status-row { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted, #93b0c4); } .ds-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal, #3ecf8e); box-shadow: 0 0 0 3px var(--signal-soft, rgba(62, 207, 142, 0.14)); } .ds-spotlight-tx-badge { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--muted, #93b0c4); } .ds-spotlight-tx-badge.live { border-color: var(--signal, #3ecf8e); background: var(--signal-soft, rgba(62, 207, 142, 0.14)); color: var(--signal-ink, #6ee7b0); } .ds-spotlight-title { font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-size: 36px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.02; color: var(--text, #e6f1f7); } .ds-spotlight-artist { font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 14.5px; color: var(--muted, #93b0c4); } .ds-spotlight-telemetry { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 8px; margin-top: 2px; border-top: 1px solid var(--rule, #122436); } .ds-telemetry-cell { display: flex; flex-direction: column; gap: 1px; } .ds-telemetry-key { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint, #7494ab); } .ds-telemetry-val { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; color: var(--accent, #4dc4d8); } .ds-telemetry-val.neutral { color: var(--text, #e6f1f7); } .ds-telemetry-sub { font-size: 12.5px; font-weight: 400; color: var(--muted, #93b0c4); } .ds-spotlight-track { width: 100%; height: 8px; border-radius: var(--radius-control, 2px); background-color: var(--ground, #050b12); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 5v3M10 6v2' stroke='%234dc4d8' stroke-opacity='0.35' stroke-width='1'/%3E%3C/svg%3E\"); background-repeat: repeat-x; background-position: left bottom; border: 1px solid var(--border, #162c40); overflow: hidden; } .ds-spotlight-fill { width: 43%; height: 100%; background: linear-gradient(90deg, var(--border-strong, #254863), var(--accent, #4dc4d8)); border-right: 2px solid var(--text, #e6f1f7); } .ds-spotlight-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; } .ds-hero-btn-primary { height: 32px; padding: 0 16px; border: none; border-radius: var(--radius-control, 2px); background: var(--cta-gradient, var(--accent, #4dc4d8)); color: var(--accent-ink, #041019); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.14s ease; } .ds-hero-btn-primary:hover { background: var(--cta-gradient-hover, var(--accent-bright, #70d7e8)); } .ds-hero-btn-outline { height: 32px; padding: 0 12px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--text, #e6f1f7); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease; } .ds-hero-btn-outline:hover { background: var(--raised, #0d1d2e); border-color: var(--accent, #4dc4d8); } .ds-hero-btn-outline.liked { border-color: var(--accent, #4dc4d8); color: var(--accent, #4dc4d8); background: var(--accent-wash, rgba(77, 196, 216, 0.14)); }"
+    },
+    {
+      "name": "Vertical Linked Node-Spine",
+      "kind": "nav",
+      "refersTo": "nav-spine",
+      "description": "Vertical linked signal-node spine shared by view switching and Discord voice-channel routing with double-ring beacons and horizontal active wash.",
+      "html": "<nav class=\"ds-spine-list\" aria-label=\"Views and Voice Channels\"><button class=\"ds-spine-row active\" type=\"button\"><span class=\"ds-spine-node\"></span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5\"/></svg><span class=\"ds-spine-label\">Home</span></button><button class=\"ds-spine-row\" type=\"button\"><span class=\"ds-spine-node\"></span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16\"/><path d=\"M4 12h16\"/><path d=\"M4 18h9\"/><path d=\"M16 15l5 3-5 3v-6Z\"/></svg><span class=\"ds-spine-label\">Library</span></button><button class=\"ds-spine-row occupied\" type=\"button\"><span class=\"ds-spine-node\"></span><span class=\"ds-voice-name\">main-deck-voice</span><span class=\"ds-voice-members\">Omar, Kai</span></button></nav>",
+      "css": ".ds-spine-list { position: relative; display: flex; flex-direction: column; width: 272px; background: var(--surface, #08131f); border: 1px solid var(--border, #162c40); } .ds-spine-list::before { content: ''; position: absolute; left: 24px; top: 16px; bottom: 16px; width: 1px; background: var(--spine-line, #1b364d); pointer-events: none; } .ds-spine-row { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; min-height: 40px; padding: 8px 16px 8px 18px; border: none; border-bottom: 1px solid var(--rule, #122436); background: transparent; text-align: left; color: var(--muted, #93b0c4); cursor: pointer; transition: background 0.16s ease, color 0.16s ease; } .ds-spine-row:last-child { border-bottom: none; } .ds-spine-row svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85; } .ds-spine-node { position: relative; z-index: 1; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--border-strong, #254863); background: var(--surface, #08131f); flex-shrink: 0; transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; } .ds-spine-node::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--faint, #7494ab); transition: background 0.16s ease; } .ds-spine-label { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; } .ds-voice-name { font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 13px; font-weight: 500; flex: 1; } .ds-voice-members { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; color: var(--faint, #7494ab); } .ds-spine-row:hover { background: var(--raised, #0d1d2e); color: var(--text, #e6f1f7); } .ds-spine-row:hover .ds-spine-node { border-color: var(--accent, #4dc4d8); } .ds-spine-row.active { background: linear-gradient(90deg, var(--accent-wash-strong, rgba(77, 196, 216, 0.24)) 0%, var(--accent-wash, rgba(77, 196, 216, 0.14)) 55%, transparent 100%); color: var(--text, #e6f1f7); } .ds-spine-row.active .ds-spine-label { font-weight: 600; } .ds-spine-row.active .ds-spine-node { border-color: var(--accent, #4dc4d8); background: var(--ground, #050b12); box-shadow: 0 0 0 3px var(--accent-wash, rgba(77, 196, 216, 0.14)); } .ds-spine-row.active .ds-spine-node::after { background: var(--accent, #4dc4d8); } .ds-spine-row.occupied .ds-spine-node::after { background: var(--signal, #3ecf8e); } .ds-spine-row:focus-visible { outline: 2px solid var(--accent, #4dc4d8); outline-offset: -2px; }"
+    },
+    {
+      "name": "Sidebar Listeners",
+      "kind": "custom",
+      "refersTo": "sidebar-listeners",
+      "description": "Left-rail pinned Discord voice room listener module with counter heading, live/join status, 16px condensed channel title, and initial-badged listener chips.",
+      "html": "<section class=\"ds-sidebar-listeners\"><div class=\"ds-listeners-head\"><span class=\"ds-rail-heading\">Listeners · 02</span><span class=\"ds-room-pill live\">Connected</span></div><div class=\"ds-listeners-meta\"><span class=\"ds-channel-name\">main-deck-voice</span></div><div class=\"ds-listener-strip\"><span class=\"ds-listener-chip\"><span class=\"ds-listener-initial\">O</span><span>Omar</span></span><span class=\"ds-listener-chip ds-chip-alt\"><span class=\"ds-listener-initial\">K</span><span>Kai</span></span></div></section>",
+      "css": ".ds-sidebar-listeners { width: 272px; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; border: 1px solid var(--border, #162c40); background: var(--surface, #08131f); } .ds-listeners-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-rail-heading { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint, #7494ab); } .ds-room-pill { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-control, 2px); border: 1px solid var(--signal, #3ecf8e); background: var(--signal-soft, rgba(62, 207, 142, 0.14)); color: var(--signal-ink, #6ee7b0); } .ds-channel-name { font-family: var(--font-display, 'Barlow Condensed', sans-serif); font-size: 16px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text, #e6f1f7); } .ds-listener-strip { display: flex; flex-wrap: wrap; gap: 6px; } .ds-listener-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px 0 3px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: hsl(189 42% 13%); color: hsl(189 68% 84%); font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 12px; font-weight: 500; } .ds-listener-chip.ds-chip-alt { background: hsl(174 42% 13%); color: hsl(174 68% 84%); } .ds-listener-initial { width: 17px; height: 17px; border-radius: var(--radius-inner, 1px); background: hsl(189 52% 20%); display: grid; place-items: center; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; }"
+    },
+    {
+      "name": "Theme Menu",
+      "kind": "nav",
+      "refersTo": "theme-menu",
+      "description": "Floating tri-polarity theme selector menu displaying Deep Dive, Blueprint, and Seamless Cyclorama split swatches and active checkmarks.",
+      "html": "<div class=\"ds-theme-menu\" role=\"menu\"><button class=\"ds-theme-option active\" type=\"button\"><span class=\"ds-theme-swatch ds-swatch-dark\"></span><span class=\"ds-theme-text\"><span class=\"ds-theme-name\">Deep Dive</span><span class=\"ds-theme-sub\">Abyssal dark telemetry</span></span><svg class=\"ds-theme-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button><button class=\"ds-theme-option\" type=\"button\"><span class=\"ds-theme-swatch ds-swatch-light\"></span><span class=\"ds-theme-text\"><span class=\"ds-theme-name\">Blueprint</span><span class=\"ds-theme-sub\">Hydrographic light</span></span></button><button class=\"ds-theme-option\" type=\"button\"><span class=\"ds-theme-swatch ds-swatch-cyclorama\"></span><span class=\"ds-theme-text\"><span class=\"ds-theme-name\">Seamless Cyclorama</span><span class=\"ds-theme-sub\">Cobalt to dawn horizon</span></span></button></div>",
+      "css": ".ds-theme-menu { width: 248px; padding: 6px; border-radius: var(--radius-pane, 0px); border: 1px solid var(--border-strong, #254863); background: var(--surface, #08131f); box-shadow: var(--shadow-overlay, 0 18px 42px rgba(2, 6, 11, 0.72)); display: flex; flex-direction: column; gap: 3px; } .ds-theme-option { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: var(--radius-control, 2px); border: 1px solid transparent; background: transparent; text-align: left; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease; } .ds-theme-option:hover { background: var(--raised, #0d1d2e); border-color: var(--border, #162c40); } .ds-theme-option.active { background: var(--accent-wash, rgba(77, 196, 216, 0.14)); border-color: var(--accent, #4dc4d8); } .ds-theme-swatch { width: 18px; height: 18px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); flex-shrink: 0; } .ds-swatch-dark { background: linear-gradient(135deg, #050b12 50%, #4dc4d8 50%); } .ds-swatch-light { background: linear-gradient(135deg, #eaf1f6 50%, #0b7388 50%); } .ds-swatch-cyclorama { background: linear-gradient(105deg, #2b47ff 0%, #c9498f 58%, #ffd2dc 100%); } .ds-theme-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; } .ds-theme-name { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text, #e6f1f7); } .ds-theme-sub { font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 12px; color: var(--muted, #93b0c4); } .ds-theme-check { width: 14px; height: 14px; color: var(--accent, #4dc4d8); flex-shrink: 0; }"
+    },
+    {
+      "name": "Specimen Media Card",
+      "kind": "card",
+      "refersTo": "card-media",
+      "description": "Hairline-framed square album or playlist card with 1.03x artwork zoom and revealable bottom-right play trigger.",
+      "html": "<div class=\"ds-media-card\" tabindex=\"0\"><div class=\"ds-card-art-wrap\"><svg class=\"ds-card-sonar\" viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" aria-hidden=\"true\"><circle cx=\"32\" cy=\"32\" r=\"20\"/><circle cx=\"32\" cy=\"32\" r=\"10\" stroke-dasharray=\"3 3\"/><circle cx=\"32\" cy=\"32\" r=\"3\" fill=\"currentColor\"/></svg><button class=\"ds-card-play-fab\" type=\"button\" aria-label=\"Play mix\"><svg viewBox=\"0 0 24 24\"><path d=\"M8 5.1v13.8L19 12 8 5.1Z\"/></svg></button></div><div class=\"ds-card-title\">Bathypelagic Resonance</div><div class=\"ds-card-sub\">Pelagic Audio Lab · 24 tracks</div></div>",
+      "css": ".ds-media-card { width: 168px; display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--border, #162c40); border-radius: var(--radius-media, 2px); background: var(--surface, #08131f); text-align: left; cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease; } .ds-media-card:hover { border-color: var(--accent, #4dc4d8); background: var(--raised, #0d1d2e); } .ds-media-card:focus-visible { outline: 2px solid var(--accent, #4dc4d8); outline-offset: 2px; } .ds-card-art-wrap { position: relative; aspect-ratio: 1; border-radius: var(--radius-inner, 1px); overflow: hidden; border: 1px solid var(--rule, #122436); background: radial-gradient(circle at 50% 45%, var(--accent-wash, rgba(77, 196, 216, 0.14)), var(--ground, #050b12)); display: grid; place-items: center; color: var(--accent, #4dc4d8); } .ds-card-sonar { width: 64px; height: 64px; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); } .ds-media-card:hover .ds-card-sonar { transform: scale(1.03); } .ds-card-play-fab { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border: none; border-radius: var(--radius-control, 2px); background: var(--cta-gradient, var(--accent, #4dc4d8)); color: var(--accent-ink, #041019); display: grid; place-items: center; opacity: 0; transform: translateY(4px); transition: opacity 0.16s ease, transform 0.16s ease; cursor: pointer; } .ds-media-card:hover .ds-card-play-fab, .ds-media-card:focus-within .ds-card-play-fab { opacity: 1; transform: translateY(0); } .ds-card-play-fab svg { width: 15px; height: 15px; fill: currentColor; } .ds-card-title { font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--text, #e6f1f7); } .ds-card-sub { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; color: var(--muted, #93b0c4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "name": "Track Row",
+      "kind": "custom",
+      "refersTo": "track-row",
+      "description": "High-density 56px track row with 42px artwork thumb, active playing beacon, plaintext-bidi title/artist stack, hover queue actions, and tabular duration.",
+      "html": "<div class=\"ds-track-list\"><div class=\"ds-track-row playing\" tabindex=\"0\"><div class=\"ds-track-thumb\"></div><div class=\"ds-track-info\"><div class=\"ds-track-title\"><span class=\"ds-playing-dot\"></span><span>Bathypelagic Resonance</span></div><div class=\"ds-track-artist\">Nils Frahm &amp; Pelagic Ensemble</div></div><div class=\"ds-track-actions\"><button class=\"ds-mini-action\" type=\"button\">Play next</button><button class=\"ds-mini-action\" type=\"button\">+ Queue</button></div><div class=\"ds-track-duration\">4:24</div></div></div>",
+      "css": ".ds-track-list { width: 460px; border-top: 1px solid var(--rule, #122436); background: var(--ground, #050b12); } .ds-track-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 7px 10px; border-bottom: 1px solid var(--rule, #122436); cursor: pointer; transition: background 0.12s ease; } .ds-track-row:hover { background: var(--surface, #08131f); } .ds-track-row.playing { background: linear-gradient(90deg, var(--accent-wash-strong, rgba(77, 196, 216, 0.24)) 0%, var(--accent-wash, rgba(77, 196, 216, 0.14)) 55%, transparent 100%); } .ds-track-thumb { width: 42px; height: 42px; border-radius: var(--radius-media, 2px); border: 1px solid var(--border, #162c40); background: linear-gradient(135deg, var(--surface, #08131f), var(--raised, #0d1d2e)); } .ds-track-info { min-width: 0; } .ds-track-title { display: flex; align-items: center; gap: 7px; font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 14px; font-weight: 500; color: var(--text, #e6f1f7); unicode-bidi: plaintext; } .ds-playing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent, #4dc4d8); box-shadow: 0 0 0 2px var(--accent-wash, rgba(77, 196, 216, 0.14)); flex-shrink: 0; } .ds-track-artist { font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 12.5px; color: var(--muted, #93b0c4); unicode-bidi: plaintext; } .ds-track-actions { display: flex; gap: 5px; opacity: 0; transition: opacity 0.12s ease; } .ds-track-row:hover .ds-track-actions, .ds-track-row:focus-within .ds-track-actions { opacity: 1; } .ds-mini-action { height: 26px; padding: 0 9px; border-radius: var(--radius-control, 2px); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text, #e6f1f7); background: var(--raised, #0d1d2e); border: 1px solid var(--border-strong, #254863); cursor: pointer; } .ds-mini-action:hover { background: var(--raised-hover, #12273d); border-color: var(--accent, #4dc4d8); } .ds-track-duration { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--faint, #7494ab); text-align: right; min-width: 42px; }"
+    },
+    {
+      "name": "Calibrated Seek Bar",
+      "kind": "input",
+      "refersTo": "seek-bar",
+      "description": "Precision transport scrub bar pairing 11.5px tabular timecodes with an expandable 4px-to-6px track and hover-revealed 10x14px thumb.",
+      "html": "<div class=\"ds-seek-row\"><span class=\"ds-timecode\">1:54</span><div class=\"ds-range-wrap\"><div class=\"ds-range-track\"><div class=\"ds-range-fill\"></div></div><input class=\"ds-range-slider\" type=\"range\" min=\"0\" max=\"1000\" value=\"430\" aria-label=\"Seek track position\"/></div><span class=\"ds-timecode\">4:24</span></div>",
+      "css": ".ds-seek-row { display: flex; align-items: center; gap: 10px; width: 420px; padding: 10px 14px; background: var(--surface, #08131f); border: 1px solid var(--border, #162c40); } .ds-timecode { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--muted, #93b0c4); min-width: 38px; text-align: center; } .ds-range-wrap { position: relative; display: flex; align-items: center; height: 18px; width: 100%; } .ds-range-track { position: relative; width: 100%; height: 4px; border-radius: var(--radius-track, 0px); background: var(--ground, #050b12); border: 1px solid var(--border, #162c40); overflow: hidden; transition: height 0.12s ease; } .ds-range-wrap:hover .ds-range-track { height: 6px; } .ds-range-fill { width: 43%; height: 100%; background: var(--accent, #4dc4d8); } .ds-range-slider { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; } .ds-range-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 14px; border-radius: var(--radius-inner, 1px); background: var(--text, #e6f1f7); border: 1px solid var(--accent, #4dc4d8); opacity: 0; transition: opacity 0.12s ease; } .ds-range-wrap:hover .ds-range-slider::-webkit-slider-thumb, .ds-range-slider:focus-visible::-webkit-slider-thumb { opacity: 1; }"
+    },
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled pelagic-cyan (or cyclorama gradient) primary control for playback initiation, authorization, and hero transport.",
+      "html": "<div class=\"ds-btn-row\"><button class=\"ds-btn-primary\" type=\"button\">Play All</button><button class=\"ds-btn-primary ds-btn-primary-sm\" type=\"button\">Pause</button></div>",
+      "css": ".ds-btn-row { display: inline-flex; align-items: center; gap: 8px; } .ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 18px; border: none; border-radius: var(--radius-control, 2px); background: var(--cta-gradient, var(--accent, #4dc4d8)); color: var(--accent-ink, #041019); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.14s ease; } .ds-btn-primary-sm { height: 32px; padding: 0 16px; font-size: 11.5px; } .ds-btn-primary:hover { background: var(--cta-gradient-hover, var(--accent-bright, #70d7e8)); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #4dc4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Outline Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Recessed ground-filled steel-bordered action for shuffle, skip, refresh, and voice disconnect.",
+      "html": "<div class=\"ds-btn-row\"><button class=\"ds-btn-secondary\" type=\"button\">Shuffle</button><button class=\"ds-btn-secondary ds-btn-outline-sm\" type=\"button\">Skip</button></div>",
+      "css": ".ds-btn-row { display: inline-flex; align-items: center; gap: 8px; } .ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--text, #e6f1f7); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease; } .ds-btn-outline-sm { height: 32px; padding: 0 12px; font-size: 11.5px; } .ds-btn-secondary:hover { background: var(--raised, #0d1d2e); border-color: var(--accent, #4dc4d8); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #4dc4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Command Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Recessed command-bar search field with left SVG loupe icon and right '/' shortcut keycap hint.",
+      "html": "<div class=\"ds-search-box\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search music...\" aria-label=\"Search YouTube Music\"/><kbd class=\"ds-kbd-hint\">/</kbd></div>",
+      "css": ".ds-search-box { position: relative; display: flex; align-items: center; width: 100%; max-width: 420px; } .ds-search-icon { position: absolute; left: 12px; width: 15px; height: 15px; color: var(--faint, #7494ab); pointer-events: none; } .ds-search-input { width: 100%; height: 36px; padding: 0 38px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--text, #e6f1f7); font-family: var(--font-sans, 'Barlow', sans-serif); font-size: 13.5px; transition: border-color 0.16s ease, background 0.16s ease; } .ds-search-input::placeholder { color: var(--faint, #7494ab); } .ds-search-input:focus { border-color: var(--accent, #4dc4d8); background: var(--raised, #0d1d2e); outline: none; } .ds-kbd-hint { position: absolute; right: 10px; padding: 1px 6px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--surface, #08131f); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; color: var(--muted, #93b0c4); pointer-events: none; }"
+    },
+    {
+      "name": "Radio Mood Chip",
+      "kind": "chip",
+      "refersTo": "chip-radio",
+      "description": "Horizontal mood-tuner chips inside the Up Next dock for steering Autoplay Radio recommendations.",
+      "html": "<div class=\"ds-chip-strip\"><button class=\"ds-chip-btn\" type=\"button\">All</button><button class=\"ds-chip-btn active\" type=\"button\">Deep Focus</button><button class=\"ds-chip-btn\" type=\"button\">Ambient</button><button class=\"ds-chip-btn\" type=\"button\">Energize</button></div>",
+      "css": ".ds-chip-strip { display: flex; gap: 6px; flex-wrap: wrap; } .ds-chip-btn { height: 26px; padding: 0 10px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--muted, #93b0c4); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease; } .ds-chip-btn:hover { background: var(--raised, #0d1d2e); border-color: var(--accent, #4dc4d8); color: var(--text, #e6f1f7); } .ds-chip-btn.active { background: var(--cta-gradient, var(--accent, #4dc4d8)); color: var(--accent-ink, #041019); border-color: var(--accent, #4dc4d8); font-weight: 600; } .ds-chip-btn:focus-visible { outline: 2px solid var(--accent, #4dc4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Live Telemetry Pill",
+      "kind": "chip",
+      "refersTo": "pill-status",
+      "description": "Monospace operational status badges indicating live WebSocket/voice connection or offline standby.",
+      "html": "<div class=\"ds-pill-row\"><span class=\"ds-ws-pill live\">Live</span><span class=\"ds-ws-pill offline\">Syncing</span><span class=\"ds-room-pill live\">Connected</span></div>",
+      "css": ".ds-pill-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .ds-ws-pill, .ds-room-pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 6px; border-radius: var(--radius-control, 2px); border: 1px solid var(--border-strong, #254863); background: var(--ground, #050b12); color: var(--muted, #93b0c4); } .ds-ws-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--faint, #7494ab); } .ds-ws-pill.live, .ds-room-pill.live { border-color: var(--signal, #3ecf8e); background: var(--signal-soft, rgba(62, 207, 142, 0.14)); color: var(--signal-ink, #6ee7b0); } .ds-ws-pill.live::before { background: var(--signal, #3ecf8e); box-shadow: 0 0 0 2px var(--signal-soft, rgba(62, 207, 142, 0.14)); } .ds-ws-pill.offline { border-color: var(--danger, #f0717a); background: var(--danger-soft, rgba(240, 113, 122, 0.15)); color: var(--danger, #f0717a); } .ds-ws-pill.offline::before { background: var(--danger, #f0717a); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Bathypelagic Mission Control",
+    "overview": "Discord Music Remote is a zero-build, real-time audio control instrument built to sit cleanly beside a desktop Discord window or operate as a crisp touch console on mobile. Rather than adopting soft, rounded consumer-streaming tropes, the interface treats voice-channel routing, playback transport, and YouTube Music radio tuning as live hydrographic telemetry inside a continuous 1px-ruled three-column architectural frame: the left navigation and voice-routing rail (including live channel listeners), a full-width center music hero and content stage, and the right Up Next queue and radio dock.\n\nThe visual system operates across three calibrated polarities selectable from the command bar theme menu and persisted in localStorage (themeMode): a default Deep Dive dark mode (#050b12 ground with #4dc4d8 bioluminescent cyan accents) built for low-glare side-by-side desktop use, a Blueprint light mode (#eaf1f6 ground with #0b7388 deep ocean-teal accents) tuned for bright ambient environments, and Seamless Cyclorama (data-theme=\"cyclorama\"), a stage-blackout obsidian polarity (#06060b ground, #0c0d16 obsidian panels, #1d1f30 / rgba(255, 255, 255, 0.14) hairline borders, 6px–8px architectural radii, and a horizontal electric-cobalt to magenta-rose to warm dawn-bloom horizon wash). In Deep Dive and Blueprint, structural panes remain flat (0px radius) and flush against 1px steel dividers, reserving 2px micro-chamfered corners for interactive controls and specimen-framed artwork; Seamless Cyclorama softens inner stage panels to 8px and controls/cards to 6px while preserving the continuous desktop structural shell.",
+    "keyCharacteristics": [
+      "Continuous 1px hairline structural grid unifying the command bar, three-column workspace, and aligned three-cell transport deck.",
+      "Full-width center music hero (148px artwork frame, 36px condensed headline, four live telemetry cells, notched seek bar, and inline transport controls) paired with a dedicated left-rail listeners module.",
+      "Tri-polarity color system pairing abyssal Deep Dive dark surfaces, high-legibility Blueprint light surfaces, and Seamless Cyclorama atmospheric stage surfaces.",
+      "Self-hosted three-voice typography pairing condensed architectural headings (Barlow Condensed), tabular monospace telemetry (JetBrains Mono), and clean multi-script track copy (Barlow).",
+      "Vertical linked signal-node spine for view switching and live Discord voice-channel routing, with flat unshadowed resting surfaces and drop shadows restricted strictly to fixed overlays."
+    ],
+    "rules": [
+      {
+        "name": "The Signal-vs-Action Rule",
+        "body": "Pelagic Cyan (Deep Dive), Ocean Teal (Blueprint), or the Cyclorama Cobalt-to-Rose spectrum (Seamless Cyclorama) governs user agency and active selection; Signal Emerald governs live operational state (WebSocket connectivity, occupied voice rooms, TX // stream badges, active stream dots, and prefetched buffers). Never use emerald for clickable primary buttons or cyan/rose for passive connection health.",
+        "section": "colors"
+      },
+      {
+        "name": "The Multi-Polarity Parity Rule",
+        "body": "Every semantic surface, border, radius, and signal role resolves through :root custom properties under data-theme=\"dark\", data-theme=\"light\", and data-theme=\"cyclorama\" (pre-applied before first paint via the <head> themeMode FOUC guard). Never hardcode theme-specific hex colors on layout elements without per-theme tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "All dynamic numeric readouts—timecodes, elapsed counters, volume percentages, queue indices, listener counts, and queue badges—must use JetBrains Mono with font-variant-numeric: tabular-nums so ticking playback never causes horizontal jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plaintext Script Rule",
+        "body": "Track titles and artist credits across the center music hero, track rows, queue items, and transport bar apply unicode-bidi: plaintext with single-line ellipsis truncation (2-line clamp on .spotlight-title and .card-title) to preserve natural directionality for multi-script YouTube Music metadata.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Over Shadow Rule",
+        "body": "Resting panels, cards, inputs, and buttons never cast box shadows. Structural separation comes strictly from 1px --border / --rule lines and stepped surface contrast; shadows are permitted only on fixed overlays (--shadow-overlay).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do anchor every workspace pane, list row, and hero bay to 1px --border or --rule hairlines and stepped --ground / --surface / --raised tones.",
+      "Do use JetBrains Mono with font-variant-numeric: tabular-nums and uppercase 0.04em–0.12em tracking for all labels, timecodes, counters, and channel metadata.",
+      "Do separate live operational telemetry (--signal emerald) from interactive controls/selection (--accent / Cyclorama cobalt-to-rose).",
+      "Do support data-theme=\"dark\", data-theme=\"light\", and data-theme=\"cyclorama\" via CSS custom properties and themeMode persistence, preserving unicode-bidi: plaintext on user-facing track and artist strings.",
+      "Do render icons strictly as inline stroke/fill SVGs (14px–22px) and animate drawers/switches with --ease-out-expo (cubic-bezier(0.16, 1, 0.3, 1)), honoring prefers-reduced-motion: reduce."
+    ],
+    "donts": [
+      "Don't apply pill corners (> 8px border-radius) to cards, buttons, inputs, or shell containers—keep Deep Dive/Blueprint at 0px/2px and Seamless Cyclorama within 6px–8px.",
+      "Don't add box shadows to resting cards, center music heroes, or navigation panels; reserve --shadow-overlay exclusively for modals, floating theme menus, toasts, and mobile drawers.",
+      "Don't introduce unstyled system fonts, icon-font glyphs, or decorative badges that compete with track title scanability or queue order.",
+      "Don't decouple the command bar or transport bar column widths (272px / 1fr / 332px) from the middle .app-shell grid on desktop viewports."
+    ]
+  }
+}

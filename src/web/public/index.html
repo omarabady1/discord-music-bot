@@ -6,18 +6,12 @@
     <title>Discord Music Remote</title>
     <script>
       (function () {
-        var saved = localStorage.getItem("themeMode");
+        var saved = localStorage.getItem('themeMode');
         document.documentElement.dataset.theme =
-          saved === "light" ? "light" : "dark";
+          saved === 'light' || saved === 'cyclorama' ? saved : 'dark';
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/styles.css?v=5" />
+    <link rel="stylesheet" href="/styles.css?v=11" />
   </head>
   <body>
     <div
@@ -36,20 +30,25 @@
               r="9.5"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.6"
+              stroke-width="1.4"
             />
             <circle
               cx="12"
               cy="12"
-              r="5"
+              r="5.5"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.4"
-              opacity="0.55"
+              stroke-width="1.2"
+              stroke-dasharray="2.5 2.5"
+            />
+            <path
+              d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"
+              stroke="currentColor"
+              stroke-width="1.3"
             />
             <circle cx="12" cy="12" r="2" fill="currentColor" />
           </svg>
-          <h2 id="auth-title">Discord Music Remote</h2>
+          <h2 id="auth-title">Music Remote</h2>
         </div>
         <p class="muted">
           Enter the remote password from your server configuration.
@@ -62,13 +61,13 @@
           required
         />
         <p id="auth-error" class="form-error hidden"></p>
-        <button type="submit" class="btn-primary">Sign in</button>
+        <button type="submit" class="btn-primary">Authorize</button>
       </form>
     </div>
 
-    <div id="app" class="app-shell">
-      <aside class="sidebar" aria-label="Navigation">
-        <div class="sidebar-top">
+    <div class="remote-frame">
+      <header class="command-bar">
+        <div class="command-brand">
           <div class="brand-row">
             <svg class="brand-mark-svg" viewBox="0 0 24 24" aria-hidden="true">
               <circle
@@ -77,16 +76,21 @@
                 r="9.5"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.6"
+                stroke-width="1.4"
               />
               <circle
                 cx="12"
                 cy="12"
-                r="5"
+                r="5.5"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.4"
-                opacity="0.55"
+                stroke-width="1.2"
+                stroke-dasharray="2.5 2.5"
+              />
+              <path
+                d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"
+                stroke="currentColor"
+                stroke-width="1.3"
               />
               <circle cx="12" cy="12" r="2" fill="currentColor" />
             </svg>
@@ -97,98 +101,7 @@
           >
         </div>
 
-        <section class="voice-panel" aria-label="Discord voice output">
-          <div class="voice-header">
-            <label for="guild-select" class="panel-label">Discord output</label>
-            <button
-              id="disconnect-btn"
-              class="text-btn hidden"
-              type="button"
-              title="Leave voice channel"
-            >
-              Leave
-            </button>
-          </div>
-          <select
-            id="guild-select"
-            class="select-input"
-            aria-label="Discord server"
-          ></select>
-          <div id="voice-channels" class="voice-list"></div>
-        </section>
-
-        <nav class="nav-list" aria-label="Views">
-          <button class="nav-item active" data-view="home" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 10.5 12 3l9 7.5" />
-              <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
-            </svg>
-            <span>Home</span>
-          </button>
-          <button class="nav-item" data-view="library" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 6h16" />
-              <path d="M4 12h16" />
-              <path d="M4 18h9" />
-              <path d="M16 15l5 3-5 3v-6Z" />
-            </svg>
-            <span>Library</span>
-          </button>
-          <button class="nav-item" data-view="liked" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 6.9-6.9L12 7l.5-.5a4.9 4.9 0 0 1 6.9 6.9L12 20.5Z"
-              />
-            </svg>
-            <span>Liked songs</span>
-          </button>
-          <button class="nav-item" data-view="history" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M12 7v5l3.5 2" />
-            </svg>
-            <span>History</span>
-          </button>
-        </nav>
-
-        <div id="ytm-auth-banner" class="ytm-banner hidden"></div>
-      </aside>
-
-      <main class="main-stage">
-        <header class="topbar">
+        <div class="command-center">
           <form id="search-form" class="search-box" role="search">
             <svg
               class="search-icon"
@@ -206,20 +119,25 @@
             <input
               id="search-input"
               type="search"
-              placeholder="Search songs, albums, playlists..."
+              placeholder="Search music..."
               autocomplete="off"
               aria-label="Search YouTube Music"
             />
             <kbd class="kbd-hint" aria-hidden="true">/</kbd>
           </form>
+        </div>
 
-          <div class="topbar-actions">
+        <div class="topbar-actions">
+          <div class="theme-control">
             <button
               id="theme-toggle-btn"
               class="theme-toggle-btn"
               type="button"
-              aria-label="Switch to light theme"
-              title="Toggle Dark / Light theme"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="theme-menu"
+              aria-label="Theme: Deep Dive. Choose theme"
+              title="Choose color theme"
             >
               <svg
                 id="theme-sun-icon"
@@ -251,240 +169,469 @@
                   d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
                 />
               </svg>
-              <span id="theme-toggle-label" class="theme-toggle-label"
-                >Light</span
+              <svg
+                id="theme-cyclorama-icon"
+                class="hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
+                <path d="M3 16h18" />
+                <path d="M5 16a7 7 0 0 1 14 0" />
+                <path d="M8 20h8" />
+              </svg>
+              <span id="theme-toggle-label" class="theme-toggle-label"
+                >Deep Dive</span
+              >
+              <svg
+                class="theme-caret"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
-            <button
-              id="mobile-voice-btn"
-              class="icon-pill mobile-only"
-              type="button"
+            <div
+              id="theme-menu"
+              class="theme-menu hidden"
+              role="menu"
+              aria-label="Color theme"
             >
-              Voice
-            </button>
-            <button
-              id="mobile-queue-btn"
-              class="icon-pill mobile-only"
-              type="button"
-            >
-              Up next <span id="mobile-queue-count" class="num">0</span>
-            </button>
-          </div>
-        </header>
-
-        <div id="main-content" class="stage-scroll"></div>
-      </main>
-
-      <aside id="queue-dock" class="queue-dock" aria-label="Up next and radio">
-        <div class="dock-header">
-          <div class="dock-title-group">
-            <h2>Up next</h2>
-            <span id="queue-count" class="count-badge num">0</span>
-          </div>
-          <div class="dock-actions">
-            <button
-              id="clear-queue-btn"
-              class="text-btn"
-              type="button"
-              title="Clear upcoming queue"
-            >
-              Clear
-            </button>
-            <button
-              id="close-queue-btn"
-              class="text-btn mobile-only"
-              type="button"
-            >
-              Done
-            </button>
-          </div>
-        </div>
-
-        <div class="radio-bar">
-          <label class="toggle-row" for="autoplay-toggle">
-            <div>
-              <div class="toggle-title">Autoplay radio</div>
-              <!-- <div class="toggle-sub">Refill from YouTube Music</div> -->
+              <button
+                class="theme-option active"
+                type="button"
+                role="menuitemradio"
+                aria-checked="true"
+                data-theme-choice="dark"
+              >
+                <span
+                  class="theme-swatch theme-swatch-dark"
+                  aria-hidden="true"
+                ></span>
+                <span class="theme-option-text">
+                  <span class="theme-option-name">Deep Dive</span>
+                  <span class="theme-option-sub">Abyssal dark telemetry</span>
+                </span>
+                <svg
+                  class="theme-check"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </button>
+              <button
+                class="theme-option"
+                type="button"
+                role="menuitemradio"
+                aria-checked="false"
+                data-theme-choice="light"
+              >
+                <span
+                  class="theme-swatch theme-swatch-light"
+                  aria-hidden="true"
+                ></span>
+                <span class="theme-option-text">
+                  <span class="theme-option-name">Blueprint</span>
+                  <span class="theme-option-sub">Hydrographic light</span>
+                </span>
+                <svg
+                  class="theme-check"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </button>
+              <button
+                class="theme-option"
+                type="button"
+                role="menuitemradio"
+                aria-checked="false"
+                data-theme-choice="cyclorama"
+              >
+                <span
+                  class="theme-swatch theme-swatch-cyclorama"
+                  aria-hidden="true"
+                ></span>
+                <span class="theme-option-text">
+                  <span class="theme-option-name">Seamless Cyclorama</span>
+                  <span class="theme-option-sub">Cobalt to dawn horizon</span>
+                </span>
+                <svg
+                  class="theme-check"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </button>
             </div>
-            <input id="autoplay-toggle" type="checkbox" checked />
-            <span class="switch" aria-hidden="true"></span>
-          </label>
-          <label class="toggle-row" for="history-toggle">
-            <div>
-              <div class="toggle-title">Save to YTM history</div>
-              <!-- <div class="toggle-sub">Record plays to your account</div> -->
-            </div>
-            <input id="history-toggle" type="checkbox" checked />
-            <span class="switch" aria-hidden="true"></span>
-          </label>
-          <div
-            id="radio-chips"
-            class="chip-strip hidden"
-            role="tablist"
-            aria-label="Radio mood tuner"
-          ></div>
-        </div>
-
-        <div id="queue-list" class="queue-list"></div>
-      </aside>
-    </div>
-
-    <footer class="transport-bar" aria-label="Playback controls">
-      <div class="transport-track">
-        <div id="now-art" class="now-art empty">
-          <img id="now-art-img" alt="" class="hidden" />
-          <svg
-            class="now-art-fallback"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="2" />
-          </svg>
-        </div>
-        <div class="now-meta">
-          <div id="now-title" class="now-title">Nothing playing</div>
-          <div id="now-artist" class="now-artist">
-            Pick a song to start radio in Discord
           </div>
-        </div>
-        <button
-          id="like-btn"
-          class="icon-btn"
-          type="button"
-          title="Like on YouTube Music"
-          disabled
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+          <button
+            id="mobile-voice-btn"
+            class="icon-pill mobile-only"
+            type="button"
           >
-            <path
-              d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 6.9-6.9L12 7l.5-.5a4.9 4.9 0 0 1 6.9 6.9L12 20.5Z"
-            />
-          </svg>
-        </button>
+            Voice
+          </button>
+          <button
+            id="mobile-queue-btn"
+            class="icon-pill mobile-only"
+            type="button"
+          >
+            Up next <span id="mobile-queue-count" class="num">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="app" class="app-shell">
+        <aside class="sidebar" aria-label="Navigation and Discord voice routing">
+          <section class="rail-section">
+            <div class="rail-section-head">
+              <h2 class="rail-heading">Views</h2>
+            </div>
+            <nav class="nav-list spine-list" aria-label="Views">
+              <button class="nav-item spine-row active" data-view="home" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+                </svg>
+                <span class="spine-label">Home</span>
+              </button>
+              <button class="nav-item spine-row" data-view="library" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 18h9" />
+                  <path d="M16 15l5 3-5 3v-6Z" />
+                </svg>
+                <span class="spine-label">Library</span>
+              </button>
+              <button class="nav-item spine-row" data-view="liked" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 6.9-6.9L12 7l.5-.5a4.9 4.9 0 0 1 6.9 6.9L12 20.5Z"
+                  />
+                </svg>
+                <span class="spine-label">Liked songs</span>
+              </button>
+              <button class="nav-item spine-row" data-view="history" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M12 7v5l3.5 2" />
+                </svg>
+                <span class="spine-label">History</span>
+              </button>
+            </nav>
+          </section>
+
+          <section class="voice-panel" aria-label="Discord voice output">
+            <div class="voice-header">
+              <label for="guild-select" class="rail-heading">Discord output</label>
+              <button
+                id="disconnect-btn"
+                class="text-btn text-btn-danger hidden"
+                type="button"
+                title="Leave voice channel"
+              >
+                Leave
+              </button>
+            </div>
+            <div class="select-wrap">
+              <select
+                id="guild-select"
+                class="select-input"
+                aria-label="Discord server"
+              ></select>
+            </div>
+            <div id="voice-channels" class="voice-list spine-list"></div>
+            <div
+              id="sidebar-listeners"
+              class="sidebar-listeners"
+              aria-label="Voice channel listeners"
+            ></div>
+          </section>
+
+          <div id="ytm-auth-banner" class="ytm-banner hidden"></div>
+        </aside>
+
+        <main class="main-stage">
+          <div id="main-content" class="stage-scroll"></div>
+        </main>
+
+        <aside id="queue-dock" class="queue-dock" aria-label="Up next and radio">
+          <div class="dock-header">
+            <div class="dock-title-group">
+              <h2>Up next</h2>
+              <span id="queue-count" class="count-badge num">0</span>
+            </div>
+            <div class="dock-actions">
+              <button
+                id="clear-queue-btn"
+                class="text-btn text-btn-danger"
+                type="button"
+                title="Clear upcoming queue"
+              >
+                Clear
+              </button>
+              <button
+                id="close-queue-btn"
+                class="text-btn mobile-only"
+                type="button"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+
+          <div class="radio-bar">
+            <label class="toggle-row" for="autoplay-toggle">
+              <span class="toggle-title">Autoplay radio</span>
+              <input id="autoplay-toggle" type="checkbox" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row" for="history-toggle">
+              <span class="toggle-title">Save to YTM history</span>
+              <input id="history-toggle" type="checkbox" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+            <div
+              id="radio-chips"
+              class="chip-strip hidden"
+              role="tablist"
+              aria-label="Radio mood tuner"
+            ></div>
+          </div>
+
+          <div id="queue-list" class="queue-list"></div>
+        </aside>
       </div>
 
-      <div class="transport-center">
-        <div class="transport-buttons">
-          <button
-            id="prev-btn"
-            class="icon-btn"
-            type="button"
-            title="Previous (Shift+P)"
-            disabled
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6h2v12H6V6Zm3.5 6 8.5 6V6l-8.5 6Z" />
-            </svg>
-          </button>
-          <button
-            id="play-pause-btn"
-            class="play-circle"
-            type="button"
-            title="Play / Pause (Space)"
-            disabled
-          >
-            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5.1v13.8L19 12 8 5.1Z" />
-            </svg>
-            <svg
-              id="pause-icon"
+      <footer class="transport-bar" aria-label="Playback controls">
+        <div class="transport-track">
+          <div id="now-art" class="now-art empty">
+            <img
+              id="now-art-img"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+              alt=""
               class="hidden"
+            />
+            <svg
+              class="now-art-fallback"
               viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
               aria-hidden="true"
             >
-              <path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z" />
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="12" cy="12" r="2" />
             </svg>
-            <span
-              id="loading-spinner"
-              class="spinner hidden"
-              aria-hidden="true"
-            ></span>
-          </button>
+          </div>
+          <div class="now-meta">
+            <div id="now-title" class="now-title">Nothing playing</div>
+            <div id="now-artist" class="now-artist">
+              Pick a song to start radio in Discord
+            </div>
+          </div>
           <button
-            id="next-btn"
+            id="like-btn"
             class="icon-btn"
             type="button"
-            title="Next (Shift+N)"
+            title="Like on YouTube Music"
+            aria-label="Like on YouTube Music"
             disabled
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M16 6h2v12h-2V6ZM6 18l8.5-6L6 6v12Z" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 20.5 4.6 13.4a4.9 4.9 0 0 1 6.9-6.9L12 7l.5-.5a4.9 4.9 0 0 1 6.9 6.9L12 20.5Z"
+              />
             </svg>
           </button>
         </div>
 
-        <div class="seek-row">
-          <span id="time-current" class="timecode num">0:00</span>
-          <div class="range-wrap seek-wrap">
-            <div class="range-track">
-              <div id="seek-fill" class="range-fill seek-fill"></div>
+        <div class="transport-center">
+          <div class="transport-buttons">
+            <button
+              id="prev-btn"
+              class="icon-btn"
+              type="button"
+              title="Previous (Shift+P)"
+              aria-label="Previous track"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6h2v12H6V6Zm3.5 6 8.5 6V6l-8.5 6Z" />
+              </svg>
+            </button>
+            <button
+              id="play-pause-btn"
+              class="play-circle"
+              type="button"
+              title="Play / Pause (Space)"
+              aria-label="Play or pause"
+              disabled
+            >
+              <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.1v13.8L19 12 8 5.1Z" />
+              </svg>
+              <svg
+                id="pause-icon"
+                class="hidden"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M7 5h4v14H7V5Zm6 0h4v14h-4V5Z" />
+              </svg>
+              <span
+                id="loading-spinner"
+                class="spinner hidden"
+                aria-hidden="true"
+              ></span>
+            </button>
+            <button
+              id="next-btn"
+              class="icon-btn"
+              type="button"
+              title="Next (Shift+N)"
+              aria-label="Next track"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 6h2v12h-2V6ZM6 18l8.5-6L6 6v12Z" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="seek-row">
+            <span id="time-current" class="timecode num">0:00</span>
+            <div class="range-wrap seek-wrap">
+              <div class="range-track">
+                <div id="seek-fill" class="range-fill seek-fill"></div>
+              </div>
+              <input
+                id="seek-slider"
+                class="range-slider"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                aria-label="Seek track position"
+                disabled
+              />
+            </div>
+            <span id="time-total" class="timecode num">0:00</span>
+          </div>
+        </div>
+
+        <div class="transport-right">
+          <button
+            id="mute-btn"
+            class="icon-btn"
+            type="button"
+            title="Mute / Unmute"
+            aria-label="Mute or unmute"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+            </svg>
+          </button>
+          <div class="range-wrap volume-wrap">
+            <div class="range-track volume-track">
+              <div id="volume-fill" class="range-fill"></div>
             </div>
             <input
-              id="seek-slider"
-              class="range-slider"
+              id="volume-slider"
+              class="range-slider volume-slider"
               type="range"
               min="0"
-              max="1000"
-              value="0"
-              aria-label="Seek track position"
-              disabled
+              max="100"
+              value="15"
+              aria-label="Volume"
             />
           </div>
-          <span id="time-total" class="timecode num">0:00</span>
+          <span id="volume-value" class="volume-label num">15%</span>
         </div>
-      </div>
+      </footer>
+    </div>
 
-      <div class="transport-right">
-        <button
-          id="mute-btn"
-          class="icon-btn"
-          type="button"
-          title="Mute / Unmute"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-            <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-          </svg>
-        </button>
-        <div class="range-wrap volume-wrap">
-          <div class="range-track">
-            <div id="volume-fill" class="range-fill"></div>
-          </div>
-          <input
-            id="volume-slider"
-            class="range-slider volume-slider"
-            type="range"
-            min="0"
-            max="100"
-            value="15"
-            aria-label="Volume"
-          />
-        </div>
-        <span id="volume-value" class="volume-label num">15%</span>
-      </div>
-    </footer>
-
-    <div
+    <nav
       id="mobile-nav"
       class="mobile-nav mobile-only"
       aria-label="Mobile navigation"
@@ -499,10 +646,10 @@
       <button class="mobile-tab" data-view="history" type="button">
         History
       </button>
-    </div>
+    </nav>
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="/app.js?v=5"></script>
+    <script type="module" src="/app.js?v=10"></script>
   </body>
 </html>

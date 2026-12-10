@@ -19,6 +19,7 @@ import { formatDuration, truncate } from '../utils/time.js';
 const MAX_HISTORY = 50;
 const PREVIOUS_RESTART_THRESHOLD_MS = 3000;
 const MAX_CONSECUTIVE_FAILURES = 3;
+const MAX_MISSED_FRAMES = 250;
 const DEFAULT_VOLUME = 0.15;
 const RADIO_REFILL_THRESHOLD = 5;
 const MAX_SEEN_RADIO_IDS = 300;
@@ -85,10 +86,27 @@ export class GuildPlayer {
 
     this.offsetMs = 0;
     this.volume = DEFAULT_VOLUME;
+    this.usedCachedStream = false;
+    this.retriedCurrentStart = false;
     this.renderChain = Promise.resolve();
 
-    this.audioPlayer = createAudioPlayer();
-    this.audioPlayer.on(AudioPlayerStatus.Idle, () => this.#onIdle());
+    this.audioPlayer = createAudioPlayer({
+      behaviors: {
+        maxMissedFrames: MAX_MISSED_FRAMES,
+      },
+    });
+    this.audioPlayer.on(AudioPlayerStatus.Idle, (oldState) =>
+      this.#onIdle(oldState),
+    );
+    this.audioPlayer.on(AudioPlayerStatus.Playing, (oldState) => {
+      if (this.destroyed || !this.current) return;
+      if (oldState.status === AudioPlayerStatus.Buffering) {
+        this.trackStartedAtMs = Date.now();
+        this.pausedAccumulatedMs = 0;
+        this.pausedAtMs = null;
+        this.#emitState();
+      }
+    });
     this.audioPlayer.on('error', (error) => {
       logError(`[${guildId}] audio player error:`, error);
     });
@@ -133,9 +151,11 @@ export class GuildPlayer {
   }
 
   getSnapshot() {
+    const isBuffering =
+      this.audioPlayer.state.status === AudioPlayerStatus.Buffering;
     const status = this.destroyed
       ? 'disconnected'
-      : this.loadingTrack
+      : this.loadingTrack || isBuffering
         ? 'loading'
         : this.current
           ? this.isPaused
@@ -899,11 +919,25 @@ export class GuildPlayer {
     this.historyTimer.unref?.();
   }
 
-  #onIdle() {
+  #onIdle(oldState) {
     if (this.destroyed) return;
 
     if (this.suppressIdle) {
       this.suppressIdle = false;
+      return;
+    }
+
+    if (
+      oldState?.status === AudioPlayerStatus.Buffering &&
+      this.current &&
+      this.usedCachedStream &&
+      !this.retriedCurrentStart
+    ) {
+      log(
+        `[${this.guildId}] stream buffering failed for "${this.current.title}", refreshing stream URL`,
+      );
+      this.current.stream = null;
+      void this.#startTrack(this.current, this.offsetMs, { retried: true });
       return;
     }
 
@@ -955,7 +989,7 @@ export class GuildPlayer {
     if (this.history.length > MAX_HISTORY) this.history.shift();
   }
 
-  async #startTrack(track, offsetMs) {
+  async #startTrack(track, offsetMs, { retried = false } = {}) {
     const isSameTrackSeek =
       this.current?.id && track?.id && this.current.id === track.id;
     if (!isSameTrackSeek) {
@@ -965,9 +999,14 @@ export class GuildPlayer {
     }
 
     const generation = ++this.generation;
+    const usedCachedStream = Boolean(
+      track.stream && track.stream.expiresAt > Date.now(),
+    );
 
     this.current = track;
     this.offsetMs = offsetMs;
+    this.usedCachedStream = usedCachedStream;
+    this.retriedCurrentStart = retried;
     this.loadingTrack = true;
     this.#clearIdleTimer();
     this.#killAudio();
@@ -1007,10 +1046,10 @@ export class GuildPlayer {
       this.#prefetchNext();
       void this.#maybeRefillRadio();
       this.#emitState();
-      await this.refreshNowPlaying();
       log(
         `[${this.guildId}] playing "${track.title}" at ${formatDuration(offsetMs)}`,
       );
+      await this.refreshNowPlaying();
     } catch (error) {
       if (this.destroyed || generation !== this.generation) return;
 

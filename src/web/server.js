@@ -9,11 +9,15 @@ import { UserFacingError, describeError } from '../errors.js';
 import { log, logError } from '../logger.js';
 import { entryToTrack } from '../music/youtube.js';
 import {
+  getArtist,
   getAuthStatus,
   getHistory,
   getHome,
   getLibraryPlaylists,
   getPlaylist,
+  getRadioUpNext,
+  getSearchSuggestions,
+  resolveArtistByName,
   searchMusicRich,
   setLikeStatus,
 } from '../music/youtubeMusic.js';
@@ -259,9 +263,32 @@ export function startWebServer({ players }) {
         return;
       }
 
+      if (pathname === '/api/ytm/suggestions' && method === 'GET') {
+        const query = url.searchParams.get('q') ?? '';
+        const data = await getSearchSuggestions(query);
+        sendJson(res, 200, data);
+        return;
+      }
+
       if (pathname === '/api/ytm/search' && method === 'GET') {
         const query = url.searchParams.get('q') ?? '';
         const data = await searchMusicRich(query);
+        sendJson(res, 200, data);
+        return;
+      }
+
+      if (pathname === '/api/ytm/artist/resolve' && method === 'GET') {
+        const name = url.searchParams.get('name') ?? '';
+        const artist = await resolveArtistByName(name);
+        sendJson(res, 200, { artist });
+        return;
+      }
+
+      if (pathname.startsWith('/api/ytm/artist/') && method === 'GET') {
+        const browseId = decodeURIComponent(
+          pathname.slice('/api/ytm/artist/'.length),
+        );
+        const data = await getArtist(browseId);
         sendJson(res, 200, data);
         return;
       }
@@ -300,7 +327,17 @@ export function startWebServer({ players }) {
           const body = await readJsonBody(req);
           const player = await ensurePlayer(players, guildId, body.voiceChannelId);
 
-          if (body.browseId) {
+          if (body.radioSeed?.playlistId || body.radioSeed?.videoId) {
+            const radio = await getRadioUpNext({
+              videoId: body.radioSeed.videoId ?? null,
+              playlistId: body.radioSeed.playlistId ?? null,
+              params: body.radioSeed.params ?? null,
+            });
+            player.playPlaylist(radio.tracks, {
+              startIndex: 0,
+              enableAutoplay: body.enableAutoplay !== false,
+            });
+          } else if (body.browseId) {
             const playlist = await getPlaylist(body.browseId);
             player.playPlaylist(playlist.tracks, {
               startIndex: Number.isInteger(body.startIndex) ? body.startIndex : 0,

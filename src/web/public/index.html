@@ -15,7 +15,7 @@
           saved === 'light' || saved === 'cyclorama' ? saved : 'dark';
       })();
     </script>
-    <link rel="stylesheet" href="/styles.css?v=12" />
+    <link rel="stylesheet" href="/styles.css?v=14" />
   </head>
   <body>
     <div
@@ -89,11 +89,44 @@
             <input
               id="search-input"
               type="search"
-              placeholder="Search music..."
+              placeholder="Search songs or artists..."
               autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="search-dropdown"
               aria-label="Search YouTube Music"
             />
-            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+            <span
+              id="search-spinner"
+              class="search-spinner hidden"
+              aria-hidden="true"
+            ></span>
+            <button
+              id="search-clear-btn"
+              class="search-clear-btn hidden"
+              type="button"
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <kbd id="search-kbd-hint" class="kbd-hint" aria-hidden="true">/</kbd>
+            <div
+              id="search-dropdown"
+              class="search-dropdown hidden"
+              role="listbox"
+              aria-label="Search suggestions"
+            ></div>
           </form>
         </div>
 
@@ -620,6 +653,6 @@
 
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <script type="module" src="/app.js?v=10"></script>
+    <script type="module" src="/app.js?v=13"></script>
   </body>
 </html>

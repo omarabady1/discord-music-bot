@@ -28,10 +28,16 @@ const HISTORY_FLUSH_INTERVAL_MS = 25_000;
 
 function serializeTrack(track) {
   if (!track) return null;
+  const artists =
+    Array.isArray(track.artists) && track.artists.length > 0
+      ? track.artists
+      : [];
   return {
     id: track.id ?? null,
     title: track.title,
     artist: track.uploader ?? null,
+    artists,
+    artistId: track.artistId ?? artists[0]?.id ?? null,
     url: track.url,
     durationMs: track.durationMs ?? null,
     thumbnail: track.thumbnail ?? null,

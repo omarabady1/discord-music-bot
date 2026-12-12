@@ -99,6 +99,12 @@ export function entryToTrack(entry) {
       ? `https://www.youtube.com/watch?v=${id}`
       : null;
 
+  const artists = Array.isArray(entry.artists)
+    ? entry.artists
+        .filter((a) => a && typeof a.name === 'string' && a.name.trim())
+        .map((a) => ({ name: a.name.trim(), id: a.id ?? null }))
+    : [];
+
   return {
     id,
     title: entry.title ?? 'Untitled',
@@ -113,6 +119,8 @@ export function entryToTrack(entry) {
       pickThumbnail(entry) ??
       (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null),
     uploader: entry.artist ?? entry.uploader ?? entry.channel ?? null,
+    artists,
+    artistId: entry.artistId ?? artists[0]?.id ?? null,
     isLive: entryIsLive(entry),
     stream: null,
     requestedById: null,
